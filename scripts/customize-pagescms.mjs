@@ -1,5 +1,5 @@
 // 对 Pages CMS 3.8.1 源码做本地定制，构建前自动执行（幂等）
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 function patch(file, replacements) {
   let source = readFileSync(file, 'utf8')
@@ -359,6 +359,8 @@ copyFileSync(new URL('./favicon.ico', import.meta.url), 'node_modules/pagescms/p
 copyFileSync(new URL('./code-mirror-field.tsx', import.meta.url), 'node_modules/pagescms/src/components/code-mirror-field.tsx')
 copyFileSync(new URL('./gravlens-date-picker.tsx', import.meta.url), 'node_modules/pagescms/src/components/gravlens-date-picker.tsx')
 copyFileSync(new URL('./shadcn-datetime-picker.tsx', import.meta.url), 'node_modules/pagescms/src/components/shadcn-datetime-picker.tsx')
+copyFileSync(new URL('./content-icon.tsx', import.meta.url), 'node_modules/pagescms/src/components/content-icon.tsx')
+copyFileSync(new URL('./content-icon-loader.ts', import.meta.url), 'node_modules/pagescms/src/lib/content-icon-loader.ts')
 copyFileSync(new URL('./gravlens-password-settings.tsx', import.meta.url), 'node_modules/pagescms/src/features/settings/gravlens-password-settings.tsx')
 copyFileSync(new URL('./gravlens-default-repository-settings.tsx', import.meta.url), 'node_modules/pagescms/src/features/settings/gravlens-default-repository-settings.tsx')
 copyFileSync(new URL('./gravlens-settings-center.tsx', import.meta.url), 'node_modules/pagescms/src/features/settings/gravlens-settings-center.tsx')
@@ -1603,6 +1605,19 @@ patch('node_modules/pagescms/src/lib/field-values.ts', [
     "      return issue(`${label} must select a block type`)",
   ],
 ])
+
+// 性能：每个路由合并为一个懒加载块，减少首屏 JS 请求；同时停止构建数千个未使用的图标 JSON。
+for (const file of readdirSync('node_modules/pagescms/dist/package')) {
+  if (!/^vite-.*\.js$/.test(file)) continue
+  const filePath = `node_modules/pagescms/dist/package/${file}`
+  patch(filePath, [
+    [
+      '\t\t\tautoCodeSplitting: !0\n',
+      '\t\t\tautoCodeSplitting: !0,\n\t\t\tcodeSplittingOptions: { defaultBehavior: [["component", "pendingComponent", "errorComponent", "notFoundComponent"]] }\n',
+    ],
+    ['\t\tT(),\n', '\t\t{ name: "pagescms:configured-icons" },\n'],
+  ])
+}
 
 // 概览活动流里的配置操作显示中文。
 patch('node_modules/pagescms/src/features/activity/activity-feed-item.tsx', [
