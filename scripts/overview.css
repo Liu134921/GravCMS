@@ -1089,3 +1089,47 @@ a.overview-stat:active {
   aspect-ratio: auto;
   border-radius: 2.5px;
 }
+
+/* 写作热力图配色：灰蓝色，暗色模式由暗到亮，浅色模式由亮到暗 */
+.heatmap-contrib--overview,
+.writing-heatmap-legend {
+  --hm-level-0: #e8edf3;
+  --hm-level-1: #cdd9e5;
+  --hm-level-2: #a9bfd3;
+  --hm-level-3: #7d9cb8;
+  --hm-level-4: #517596;
+}
+
+.dark .heatmap-contrib--overview,
+.dark .writing-heatmap-legend {
+  --hm-level-0: #283442;
+  --hm-level-1: #364a5e;
+  --hm-level-2: #4d6e8b;
+  --hm-level-3: #7398b8;
+  --hm-level-4: #a8c8e2;
+}
+
+.heatmap-contrib--overview .heatmap-grid-cell,
+.writing-heatmap-legend .writing-heatmap-cell {
+  background: var(--hm-level-0);
+}
+
+.heatmap-contrib--overview .heatmap-grid-cell[data-level='1'],
+.writing-heatmap-legend .writing-heatmap-cell[data-level='1'] {
+  background: var(--hm-level-1);
+}
+
+.heatmap-contrib--overview .heatmap-grid-cell[data-level='2'],
+.writing-heatmap-legend .writing-heatmap-cell[data-level='2'] {
+  background: var(--hm-level-2);
+}
+
+.heatmap-contrib--overview .heatmap-grid-cell[data-level='3'],
+.writing-heatmap-legend .writing-heatmap-cell[data-level='3'] {
+  background: var(--hm-level-3);
+}
+
+.heatmap-contrib--overview .heatmap-grid-cell[data-level='4'],
+.writing-heatmap-legend .writing-heatmap-cell[data-level='4'] {
+  background: var(--hm-level-4);
+}
