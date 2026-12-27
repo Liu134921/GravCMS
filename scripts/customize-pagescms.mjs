@@ -1459,6 +1459,12 @@ appendOnce(
 
 appendOnce(
   'node_modules/pagescms/src/styles.css',
+  '/* pagescms-custom:picker-official */',
+  `/* pagescms-custom:picker-official */\n${readFileSync(new URL('./picker-official.css', import.meta.url), 'utf8')}`,
+)
+
+appendOnce(
+  'node_modules/pagescms/src/styles.css',
   '/* pagescms-custom:overview-dashboard */',
   `/* pagescms-custom:overview-dashboard */\n${readFileSync(new URL('./overview.css', import.meta.url), 'utf8')}`,
 )
