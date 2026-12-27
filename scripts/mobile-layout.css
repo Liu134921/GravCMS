@@ -1,0 +1,147 @@
+/* 移动端顶栏：保留 Pages CMS 原样外观，只重新分配标题、操作按钮和搜索框的空间 */
+@media (max-width: 767px) {
+  [data-slot='repository-page-header'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.375rem;
+  }
+
+  [data-slot='repository-page-header'] > div:first-child {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  [data-slot='repository-page-header']
+    > [data-slot='repository-header-actions'] {
+    grid-column: 2;
+    justify-self: end;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  [data-slot='repository-page-header']
+    > [data-slot='repository-header-toolbar'] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+  }
+
+  /* 编辑页：返回、标题、保存/历史/更多保持同一行居中，标题过长时省略 */
+  [data-slot='repository-page-header']:has([data-slot='button-group']) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+
+  [data-slot='repository-page-header']:has([data-slot='button-group'])
+    > div:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  [data-slot='repository-page-header']:has([data-slot='button-group'])
+    > [data-slot='repository-header-actions'] {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+
+  /* 手机只显示当前页面/条目名，父级路径收起 */
+  [data-slot='repository-page-header']
+    [data-slot='breadcrumb-list']
+    > :not(:last-child) {
+    display: none;
+  }
+
+  [data-slot='repository-page-header'] [data-slot='breadcrumb-list'] {
+    gap: 0;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  [data-slot='repository-page-header'] [data-slot='breadcrumb-item'] {
+    max-width: 100%;
+  }
+
+  [data-slot='repository-page-header'] [data-slot='breadcrumb-page'],
+  [data-slot='repository-page-header'] [data-slot='breadcrumb-link'] {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  [data-slot='repository-page-header'] h1 {
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+}
+
+/* 统一按钮尺度：顶栏控件和抽屉触发统一 32px，不再把个别按钮单独撑到 44px */
+[data-slot='sidebar-trigger'] {
+  width: 2rem !important;
+  height: 2rem !important;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0;
+}
+
+[data-slot='repository-header-actions'] [data-slot='button'],
+[data-slot='repository-header-actions'] a[data-slot='button'] {
+  height: 2rem;
+  min-height: 2rem;
+  min-width: 2rem;
+}
+
+[data-slot='toggle-group-item'] {
+  min-height: 1.75rem;
+}
+/* ---------- 触控细节优化 ---------- */
+@media (max-width: 767px) {
+  /* 小按钮统一到 32px，避免 24/28px 的图标按钮难点 */
+  [data-slot='button'],
+  [data-slot='toggle-group-item'],
+  [data-slot='dropdown-menu-trigger'],
+  a[data-slot='tooltip-trigger'],
+  button[data-slot='tooltip-trigger'] {
+    min-width: 2rem;
+    min-height: 2rem;
+  }
+
+  /* 表单输入框统一到 36px，和单行 CodeMirror 字段一致 */
+  [data-slot='input'],
+  [data-slot='select-trigger'] {
+    height: 2.25rem;
+  }
+
+  /* 侧栏菜单项加高到 40px，点按更从容 */
+  [data-slot='sidebar'] [data-slot='sidebar-menu-button'] {
+    min-height: 2.5rem;
+  }
+}
+
+/* 侧栏底部控件统一 32px */
+[data-slot='sidebar-footer'] [data-slot='button'] {
+  min-width: 2rem;
+  min-height: 2rem;
+}
+
+/* 开关本体保持 32×18，用伪元素扩展点按区域到约 48×38 */
+@media (pointer: coarse) {
+  [data-slot='switch'] {
+    position: relative;
+  }
+  [data-slot='switch']::after {
+    content: '';
+    position: absolute;
+    inset: -10px -8px;
+    border-radius: 9999px;
+  }
+}

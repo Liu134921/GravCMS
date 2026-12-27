@@ -1,0 +1,218 @@
+/* pagescms-custom:win11-loading */
+/* Windows 11 风格加载圈：单线圆环固定在右上角，全部加载完成后柔和淡出 */
+
+.win11-loader-host {
+  position: relative;
+  transition:
+    background-color 240ms var(--pc-ease-out, ease-out),
+    border-color 240ms var(--pc-ease-out, ease-out),
+    box-shadow 240ms var(--pc-ease-out, ease-out);
+}
+
+/* 骨架加载区域：整块纯色，不显示骨架线条 */
+.win11-skeleton-host {
+  background: var(--card) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.win11-skeleton-host [data-slot='skeleton'],
+.win11-skeleton-host [data-slot='skeleton'] * {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: transparent !important;
+}
+
+.win11-skeleton-host [data-slot='table-header'],
+.win11-skeleton-host [data-slot='table-body'],
+.win11-skeleton-host [data-slot='table-row'],
+.win11-skeleton-host [data-slot='table-head'],
+.win11-skeleton-host [data-slot='table-cell'] {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+/* 加载时让出右上角操作区，加载圈独占该位置，结束后按钮柔和入场 */
+body.win11-loading-active [data-slot='repository-header-actions'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-slot='repository-header-actions'] {
+  transition: opacity 180ms var(--pc-ease-out, ease-out);
+}
+
+/* 全站唯一一个加载圈，贴右上角，不挡按钮 */
+.win11-loader {
+  position: fixed;
+  z-index: 80;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--primary);
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.84;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(
+    0 1px 2px color-mix(in srgb, var(--primary) 22%, transparent)
+  );
+  animation: win11-loader-in 260ms var(--pc-ease-out, ease-out) forwards;
+}
+
+.win11-loader--leaving {
+  animation: win11-loader-out 140ms var(--pc-ease-out, ease-out) forwards;
+}
+
+.win11-loader-ring {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  animation: win11-loader-spin 1.25s linear infinite;
+}
+
+.win11-loader-track,
+.win11-loader-arc {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.win11-loader-track {
+  opacity: 0.16;
+}
+
+.win11-loader-arc {
+  stroke-dasharray: 22 100;
+  stroke-dashoffset: 0;
+  animation: win11-loader-dash 1.45s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* 骨架块不再自己呼吸，由加载圈负责动效 */
+[data-slot='skeleton'] {
+  animation: none !important;
+}
+
+/* 全部加载结束后，真实内容轻缓出现；行项目依次错开一点，避免整块弹出 */
+.win11-loaded [data-slot='table-body'] > tr,
+.win11-loaded [data-slot='empty'],
+.win11-loaded .collection-empty,
+.win11-loaded .admin-empty,
+.win11-loaded .collection-intro,
+.win11-loaded .overview-hero,
+.win11-loaded .overview-panel,
+.win11-loaded [data-slot='card'],
+.win11-loaded [data-slot='repository-page-header'] > * {
+  animation: win11-content-in 360ms var(--pc-ease-out, ease-out) backwards !important;
+}
+
+.win11-loaded [data-slot='table-body'] > tr:nth-child(2) {
+  animation-delay: 36ms !important;
+}
+
+.win11-loaded [data-slot='table-body'] > tr:nth-child(3) {
+  animation-delay: 72ms !important;
+}
+
+.win11-loaded [data-slot='table-body'] > tr:nth-child(4) {
+  animation-delay: 108ms !important;
+}
+
+.win11-loaded [data-slot='table-body'] > tr:nth-child(5) {
+  animation-delay: 144ms !important;
+}
+
+.win11-loaded [data-slot='table-body'] > tr:nth-child(6) {
+  animation-delay: 180ms !important;
+}
+
+@keyframes win11-loader-in {
+  from {
+    opacity: 0;
+    scale: 0.82;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes win11-loader-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.72;
+  }
+}
+
+@keyframes win11-loader-dash {
+  0% {
+    stroke-dasharray: 8 100;
+    stroke-dashoffset: 0;
+  }
+  45% {
+    stroke-dasharray: 32 100;
+    stroke-dashoffset: -12;
+  }
+  100% {
+    stroke-dasharray: 8 100;
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes win11-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes win11-content-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win11-loader-ring,
+  .win11-loader-arc,
+  .win11-loaded [data-slot='table-body'] > tr,
+  .win11-loaded [data-slot='empty'],
+  .win11-loaded .collection-empty,
+  .win11-loaded .admin-empty,
+  .win11-loaded .collection-intro,
+  .win11-loaded .overview-hero,
+  .win11-loaded .overview-panel,
+  .win11-loaded [data-slot='card'],
+  .win11-loaded [data-slot='repository-page-header'] > * {
+    animation: none !important;
+  }
+}
+
+/* 加载结束后内容保持稳定，不再做第二次透明度入场，避免页面闪一下 */
+.win11-loaded [data-slot='table-body'] > tr,
+.win11-loaded [data-slot='empty'],
+.win11-loaded .collection-empty,
+.win11-loaded .admin-empty,
+.win11-loaded .collection-intro,
+.win11-loaded .overview-hero,
+.win11-loaded .overview-panel,
+.win11-loaded [data-slot='card'],
+.win11-loaded [data-slot='repository-page-header'] > * {
+  animation: none !important;
+}

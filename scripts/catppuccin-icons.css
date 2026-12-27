@@ -1,0 +1,89 @@
+/* pagescms-custom:catppuccin-icons */
+/* 侧边栏图标按 Catppuccin Latte / Mocha 配色轻微着色，默认保持克制 */
+
+:root {
+  --ctp-rosewater: #dc8a78;
+  --ctp-flamingo: #dd7878;
+  --ctp-pink: #ea76cb;
+  --ctp-mauve: #8839ef;
+  --ctp-red: #d20f39;
+  --ctp-maroon: #e64553;
+  --ctp-peach: #fe640b;
+  --ctp-yellow: #df8e1d;
+  --ctp-green: #40a02b;
+  --ctp-teal: #179299;
+  --ctp-sky: #04a5e5;
+  --ctp-sapphire: #209fb5;
+  --ctp-blue: #1e66f5;
+  --ctp-lavender: #7287fd;
+}
+
+.dark {
+  --ctp-rosewater: #f5e0dc;
+  --ctp-flamingo: #f2cdcd;
+  --ctp-pink: #f5c2e7;
+  --ctp-mauve: #cba6f7;
+  --ctp-red: #f38ba8;
+  --ctp-maroon: #eba0ac;
+  --ctp-peach: #fab387;
+  --ctp-yellow: #f9e2af;
+  --ctp-green: #a6e3a1;
+  --ctp-teal: #94e2d5;
+  --ctp-sky: #89dceb;
+  --ctp-sapphire: #74c7ec;
+  --ctp-blue: #89b4fa;
+  --ctp-lavender: #b4befe;
+}
+
+[data-slot='sidebar'] [data-slot='sidebar-menu-button'] svg,
+[data-slot='sidebar'] [data-slot='sidebar-menu-sub-button'] svg {
+  color: color-mix(
+    in srgb,
+    var(--pc-icon-color, var(--ctp-mauve)) 72%,
+    var(--sidebar-foreground) 28%
+  );
+  opacity: 0.92;
+  transition:
+    color 220ms var(--pc-ease-out, ease),
+    opacity 220ms var(--pc-ease-out, ease),
+    transform 220ms var(--pc-ease-out, ease);
+}
+
+[data-slot='sidebar'] [data-slot='sidebar-menu-button']:hover svg,
+[data-slot='sidebar'] [data-slot='sidebar-menu-button'][data-active='true'] svg,
+[data-slot='sidebar'] [data-slot='sidebar-menu-button'][aria-current='page'] svg {
+  color: var(--pc-icon-color, var(--ctp-mauve));
+  opacity: 1;
+}
+
+/* 各导航项：对应 Catppuccin 调色板中的低饱和点缀 */
+[data-slot='sidebar'] [href*='/collection/posts'] {
+  --pc-icon-color: var(--ctp-blue);
+}
+[data-slot='sidebar'] [href*='/collection/dynamic'] {
+  --pc-icon-color: var(--ctp-green);
+}
+[data-slot='sidebar'] [href*='/file/about'] {
+  --pc-icon-color: var(--ctp-rosewater);
+}
+[data-slot='sidebar'] [href*='/collection/projects'] {
+  --pc-icon-color: var(--ctp-peach);
+}
+[data-slot='sidebar'] [href*='/file/guestbook'] {
+  --pc-icon-color: var(--ctp-yellow);
+}
+[data-slot='sidebar'] [href*='/file/friends'] {
+  --pc-icon-color: var(--ctp-teal);
+}
+[data-slot='sidebar'] [href*='/media/images'] {
+  --pc-icon-color: var(--ctp-sky);
+}
+[data-slot='sidebar'] [href*='/media/project-images'] {
+  --pc-icon-color: var(--ctp-sapphire);
+}
+[data-slot='sidebar'] [href*='/configuration'] {
+  --pc-icon-color: var(--ctp-lavender);
+}
+[data-slot='sidebar'] [href*='/collaborators'] {
+  --pc-icon-color: var(--ctp-pink);
+}

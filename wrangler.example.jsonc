@@ -1,0 +1,20 @@
+{
+  "name": "grav-cms-worker",
+  "main": "pagescms/server-entry",
+  "compatibility_date": "2026-08-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "BETTER_AUTH_URL": "https://cms.example.com",
+    "PAGESCMS_DEFAULT_LANGUAGE": "zh-CN"
+  },
+  "d1_databases": [
+    {
+      "binding": "DATABASE",
+      "database_name": "pagescms",
+      "database_id": "YOUR_D1_DATABASE_ID",
+      "migrations_dir": "node_modules/pagescms/drizzle",
+      "migrations_table": "__pagescms_core_d1_migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}

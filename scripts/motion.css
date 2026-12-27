@@ -1,0 +1,646 @@
+/* 统一动效：所有过渡使用非线性缓动，只动合成层属性，减少重排和绘制 */
+:root {
+  /* Emil Kowalski 推荐的自定义缓动：UI 入场用强 ease-out，位移动画用强 ease-in-out */
+  --pc-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --pc-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --pc-ease-snappy: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --pc-ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --pc-ease-spring: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --default-transition-timing-function: var(--pc-ease-out);
+  --default-transition-duration: 200ms;
+}
+
+/* 键盘导航的命令面板不做过场，避免高频率操作被动画拖慢 */
+[data-slot='command-item'] {
+  transition: none !important;
+}
+
+@media (max-width: 767px) {
+  [data-slot='sheet-overlay'],
+  [data-slot='dialog-overlay'],
+  [data-slot='alert-dialog-overlay'] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: rgb(0 0 0 / 0.28) !important;
+  }
+}
+
+.obsidian-editor-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 340px;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 组件库里少数写死的 linear / ease-in-out 也换成非线性缓动 */
+  [class~='ease-linear'],
+  [class~='ease-in-out'],
+  [class~='ease-in'],
+  [class~='ease-out'] {
+    --tw-ease: var(--pc-ease-out);
+  }
+
+  /* 组件库里的 transition-all 收窄到视觉属性，不把布局属性也一起过渡 */
+  .transition-all {
+    transition-property:
+      background-color, border-color, color, fill, stroke, opacity, box-shadow,
+      transform, translate, scale;
+  }
+
+  /* 按钮、标签、菜单项、侧边栏项 */
+  :is(
+    [data-slot='button'],
+    [data-slot='badge'],
+    [data-slot='toggle'],
+    [data-slot='toggle-group-item'],
+    [data-slot='tabs-trigger'],
+    [data-slot='sidebar-menu-button'],
+    [data-slot='sidebar-menu-action'],
+    [data-slot='sidebar-menu-sub-button'],
+    [data-slot='dropdown-menu-item'],
+    [data-slot='dropdown-menu-checkbox-item'],
+    [data-slot='dropdown-menu-radio-item'],
+    [data-slot='dropdown-menu-sub-trigger'],
+    [data-slot='select-trigger'],
+    [data-slot='select-item'],
+    [data-slot='combobox-trigger'],
+    [data-slot='combobox-item'],
+    [data-slot='combobox-chip'],
+    [data-slot='combobox-chip-remove']
+  ) {
+    transition-property:
+      background-color, border-color, color, fill, stroke, opacity, box-shadow,
+      transform, translate, scale;
+    transition-duration: 220ms;
+    transition-timing-function: var(--pc-ease-out);
+  }
+
+  /* 普通链接与文本按钮 */
+  a,
+  summary,
+  [role='link'],
+  [role='menuitem'],
+  [role='option'] {
+    transition-property:
+      background-color, color, opacity, border-color, transform, text-decoration-color;
+    transition-duration: 200ms;
+    transition-timing-function: var(--pc-ease-out);
+  }
+
+  a:active {
+    opacity: 0.82;
+  }
+
+  /* 按下反馈：轻微缩放，松手回弹 */
+  [data-slot='button']:active:not(:disabled):not([aria-disabled='true']),
+  [data-slot='toggle']:active:not(:disabled),
+  [data-slot='toggle-group-item']:active,
+  [data-slot='tabs-trigger']:active,
+  [data-slot='sidebar-menu-action']:active,
+  [data-slot='dropdown-menu-item']:active,
+  [data-slot='select-item']:active,
+  [data-slot='combobox-item']:active,
+  [role='button']:active:not([aria-disabled='true']),
+  button:active:not(:disabled):not([aria-disabled='true']):not([data-slot='switch']):not([data-slot='checkbox']):not([role='switch']) {
+    scale: 0.985;
+    transition-duration: 140ms;
+  }
+
+  [data-slot='sidebar-menu-button']:active,
+  [data-slot='sidebar-menu-sub-button']:active {
+    scale: 0.992;
+    transition-duration: 140ms;
+  }
+
+  [data-slot='badge']:active {
+    scale: 0.98;
+    transition-duration: 140ms;
+  }
+
+  /* 输入框、开关、复选框、单选框 */
+  :is(
+    [data-slot='input'],
+    [data-slot='textarea'],
+    [data-slot='select-trigger'],
+    [data-slot='combobox-trigger'],
+    [data-slot='input-group'],
+    [data-slot='checkbox'],
+    [data-slot='radio-group-item'],
+    [data-slot='switch'],
+    [data-slot='slider-thumb']
+  ) {
+    transition-property:
+      background-color, border-color, color, box-shadow, opacity, transform,
+      scale;
+    transition-duration: 220ms;
+    transition-timing-function: var(--pc-ease-out);
+  }
+
+  [data-slot='switch-thumb'] {
+    transition:
+      transform 240ms var(--pc-ease-out),
+      background-color 200ms var(--pc-ease-out);
+  }
+
+  [data-slot='checkbox-indicator'],
+  [data-slot='radio-group-indicator'] {
+    animation: pagescms-pop-in 160ms var(--pc-ease-out) both;
+  }
+
+  /* 列表行、卡片、空状态 */
+  :is(
+    [data-slot='table-row'],
+    [data-slot='card'],
+    [data-slot='alert'],
+    [data-slot='empty'],
+    [data-slot='sidebar-menu-item']
+  ) {
+    transition:
+      background-color 240ms var(--pc-ease-out),
+      border-color 240ms var(--pc-ease-out),
+      box-shadow 280ms var(--pc-ease-out),
+      color 240ms var(--pc-ease-out);
+  }
+
+  [data-slot='table-row']:active {
+    background-color: color-mix(in oklab, var(--muted) 65%, transparent);
+  }
+
+  /* 顶栏滚动变色、底边框渐显 */
+  [data-slot='repository-page-header'] {
+    transition:
+      background-color 260ms var(--pc-ease-out),
+      border-color 260ms var(--pc-ease-out),
+      box-shadow 260ms var(--pc-ease-out),
+      color 260ms var(--pc-ease-out);
+  }
+
+  /* 浮层、弹窗、下拉菜单 */
+  :is(
+    [data-slot='dialog-overlay'],
+    [data-slot='sheet-overlay'],
+    [data-slot='alert-dialog-overlay']
+  ) {
+    transition: opacity 280ms var(--pc-ease-soft);
+    animation-duration: 280ms !important;
+    animation-timing-function: var(--pc-ease-soft) !important;
+  }
+
+  :is(
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content']
+  ) {
+    --tw-enter-scale: 0.97;
+    --tw-exit-scale: 0.97;
+    animation-duration: 260ms !important;
+    animation-timing-function: var(--pc-ease-out) !important;
+  }
+
+  :is(
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='popover-content'],
+    [data-slot='select-content'],
+    [data-slot='combobox-content']
+  ) {
+    --tw-enter-scale: 0.98;
+    --tw-exit-scale: 0.98;
+    animation-duration: 220ms !important;
+    animation-timing-function: var(--pc-ease-out) !important;
+  }
+
+  [data-slot='sheet-content'],
+  [data-slot='sidebar'][role='dialog'] {
+    transition-duration: 340ms !important;
+    transition-timing-function: var(--pc-ease-soft) !important;
+    animation-duration: 340ms !important;
+    animation-timing-function: var(--pc-ease-soft) !important;
+  }
+
+  /* 侧边抽屉按整个宽度滑入滑出；组件库自带的 40px 位移看起来像原地出现 */
+  [data-slot='sidebar'][role='dialog'][data-side='left'][data-state='open'] {
+    animation-name: pagescms-sidebar-in !important;
+    animation-duration: 340ms !important;
+    animation-timing-function: var(--pc-ease-soft) !important;
+    animation-fill-mode: both !important;
+  }
+
+  [data-slot='sidebar'][role='dialog'][data-side='left'][data-state='closed'] {
+    animation-name: pagescms-sidebar-out !important;
+    animation-duration: 280ms !important;
+    animation-timing-function: var(--pc-ease-soft) !important;
+    animation-fill-mode: both !important;
+  }
+
+  /* 页面标题和卡片挂载时轻微上浮；高频切换的页签和编辑器只做淡入 */
+  [data-slot='repository-page-header'],
+  [data-slot='card'] {
+    animation: pagescms-rise 320ms var(--pc-ease-out) backwards;
+  }
+
+  [data-slot='tabs-content'],
+  .obsidian-editor-wrap {
+    animation: pagescms-fade-in 220ms var(--pc-ease-out) backwards;
+  }
+
+  /* 骨架屏换成真实列表、空状态出现时做一次很短的淡入，避免内容突兀跳变 */
+  [data-slot='table-body'],
+  [data-slot='empty'] {
+    animation: pagescms-fade-in 240ms var(--pc-ease-out) backwards;
+  }
+
+  /* 动态添加的字段、标签、报错、活动记录和兜底新节点 */
+  [data-slot='field'],
+  [data-slot='alert'] {
+    animation: pagescms-rise 280ms var(--pc-ease-out) backwards;
+  }
+
+  [data-slot='field-error'],
+  [data-slot='badge'],
+  [data-slot='combobox-chip'],
+  [data-slot='activity-item'] {
+    animation: pagescms-fade-in 220ms var(--pc-ease-out) backwards;
+  }
+
+  .pc-enter {
+    animation: pagescms-rise 260ms var(--pc-ease-out) backwards !important;
+  }
+
+  [data-slot='tooltip-content'] {
+    animation-duration: 160ms !important;
+  }
+
+  [data-slot='tooltip-content'][data-instant] {
+    animation-duration: 0ms !important;
+  }
+
+  /* 侧边栏收起/展开 */
+  [data-slot='sidebar-gap'],
+  [data-slot='sidebar-container'],
+  [data-slot='sidebar-inner'],
+  [data-slot='sidebar-menu-button'],
+  [data-slot='sidebar-menu-sub-button'],
+  [data-slot='sidebar-group-label'],
+  [data-slot='sidebar-rail'] {
+    transition-timing-function: var(--pc-ease-soft);
+  }
+
+  [data-slot='sidebar-gap'],
+  [data-slot='sidebar-container'],
+  [data-slot='sidebar-rail'] {
+    transition-duration: 280ms !important;
+  }
+
+  /* 折叠面板：展开时高度和透明度一起过渡 */
+  [data-slot='collapsible-content'][data-state='open'] {
+    overflow: hidden;
+    animation: pagescms-collapse-open 320ms var(--pc-ease-out) backwards;
+  }
+
+  [data-slot='collapsible-content'][data-state='closed'] {
+    overflow: hidden;
+    animation: pagescms-collapse-close 260ms var(--pc-ease-out) forwards;
+  }
+
+  /* 写作热力图：数据区域不做 hover 放大，只保留按下的轻微反馈 */
+  .writing-heatmap-cell {
+    transition:
+      transform 200ms var(--pc-ease-out),
+      background-color 240ms var(--pc-ease-out);
+  }
+
+  .writing-heatmap-cell:active {
+    transform: scale(1.05);
+  }
+
+  /* Obsidian 编辑器 */
+  .obsidian-editor-wrap {
+    transition:
+      border-color 220ms var(--pc-ease-out),
+      box-shadow 240ms var(--pc-ease-out);
+  }
+
+  .obsidian-editor-wrap .cm-obs-checkbox {
+    transition:
+      border-color 180ms var(--pc-ease-out),
+      background-color 180ms var(--pc-ease-out),
+      transform 220ms var(--pc-ease-out);
+  }
+
+  .obsidian-editor-wrap .cm-obs-checkbox:active {
+    transform: scale(0.94);
+  }
+
+  .obsidian-editor-loading {
+    animation: pagescms-fade-in 280ms var(--pc-ease-out) both;
+  }
+
+  /* 轻提示沿用 Sonner 自己的 400ms ease 过渡 */
+
+  [data-slot='skeleton'] {
+    animation-timing-function: var(--pc-ease-out);
+  }
+
+  @keyframes pagescms-pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes pagescms-fade-in {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pagescms-rise {
+    from {
+      opacity: 1;
+      transform: translateY(2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pagescms-sidebar-in {
+    from {
+      transform: translate3d(-100%, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes pagescms-sidebar-out {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-100%, 0, 0);
+    }
+  }
+
+  @keyframes pagescms-collapse-open {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+    to {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+  }
+
+  @keyframes pagescms-collapse-close {
+    from {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+    to {
+      height: 0;
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* 减弱而不是全部清零：保留颜色/透明度过渡，去掉位移与缩放 */
+    transition-property: background-color, border-color, color, opacity, box-shadow !important;
+    transition-duration: 200ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-slot='button']:active,
+  [data-slot='toggle']:active,
+  [data-slot='toggle-group-item']:active,
+  [data-slot='tabs-trigger']:active,
+  [data-slot='sidebar-menu-action']:active,
+  [data-slot='dropdown-menu-item']:active,
+  [data-slot='select-item']:active,
+  [data-slot='combobox-item']:active,
+  [role='button']:active,
+  button:active,
+  [data-slot='sidebar-menu-button']:active,
+  [data-slot='sidebar-menu-sub-button']:active,
+  [data-slot='badge']:active,
+  .writing-heatmap-cell:active {
+    scale: 1 !important;
+    transform: none !important;
+  }
+
+  [data-slot='repository-page-header'],
+  [data-slot='card'],
+  [data-slot='tabs-content'],
+  .obsidian-editor-wrap,
+  [data-slot='table-body'],
+  [data-slot='empty'],
+  [data-slot='field'],
+  [data-slot='alert'],
+  [data-slot='field-error'],
+  [data-slot='badge'],
+  [data-slot='combobox-chip'],
+  [data-slot='activity-item'],
+  .pc-enter,
+  [data-slot='checkbox-indicator'],
+  [data-slot='radio-group-indicator'] {
+    animation: none !important;
+  }
+}
+
+/* 表单字段的 CodeMirror 外观：边框直接贴在编辑面上，单行内容垂直居中 */
+.cm-field-wrap {
+  min-width: 0;
+  background: transparent;
+}
+
+.cm-field-wrap .cm-editor {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  flex: 1 1 auto;
+  overflow: hidden;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg, 0.5rem);
+  background: var(--background);
+  color: var(--foreground);
+  transition:
+    border-color 160ms var(--pc-ease-out),
+    box-shadow 180ms var(--pc-ease-out);
+}
+
+.cm-field-wrap:focus-within .cm-editor,
+.cm-field-wrap .cm-editor.cm-focused {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 28%, transparent);
+}
+
+.cm-field-wrap[aria-invalid='true'] .cm-editor {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 18%, transparent);
+}
+
+.cm-field-wrap[data-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.cm-field-wrap .cm-scroller {
+  font: inherit;
+  line-height: 1.5;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.cm-field-wrap .cm-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.cm-field-wrap .cm-content {
+  padding: 0;
+  caret-color: var(--foreground);
+}
+
+.cm-field-wrap .cm-line {
+  padding: 0;
+}
+
+.cm-field-wrap .cm-placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.6;
+}
+
+.cm-field-wrap .cm-cursor,
+.cm-field-wrap .cm-dropCursor {
+  border-left-color: var(--foreground) !important;
+  border-left-width: 1.5px;
+  margin-left: -0.75px;
+}
+
+.cm-field-wrap .cm-editor.cm-focused > .cm-scroller > .cm-cursorLayer {
+  animation-name: pagescms-cursor-breathe !important;
+  animation-duration: 1.7s !important;
+  animation-timing-function: ease-in-out !important;
+}
+
+.cm-field-wrap .cm-selectionBackground,
+.cm-field-wrap .cm-focused .cm-selectionBackground {
+  background: color-mix(in oklab, var(--chart-2) 26%, transparent) !important;
+}
+
+.cm-field-single {
+  height: 2.25rem;
+}
+
+.cm-field-single .cm-editor {
+  height: 100%;
+}
+
+.cm-field-single .cm-scroller {
+  display: flex !important;
+  align-items: center !important;
+  height: 100% !important;
+  padding: 0 0.625rem !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: pre;
+}
+
+.cm-field-single .cm-content {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  min-height: 100% !important;
+  padding: 0 !important;
+  white-space: pre;
+}
+
+.cm-field-single .cm-line {
+  line-height: 1.5;
+}
+
+.cm-field-multiline {
+  display: block;
+  min-height: 8rem;
+}
+
+.cm-field-multiline .cm-editor {
+  min-height: 7rem;
+}
+
+.cm-field-multiline .cm-scroller {
+  min-height: 7rem;
+  max-height: 22rem;
+  padding: 0.5rem 0.625rem;
+  line-height: 1.65;
+}
+
+/* 触控体验：消除双击缩放延迟和点击高亮，浮层滚动不带动页面 */
+button,
+[role='button'],
+[role='menuitem'],
+[role='option'],
+[data-slot='select-trigger'],
+[data-slot='dropdown-menu-trigger'] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-slot='popover-content'],
+[data-slot='dropdown-menu-content'],
+[data-slot='select-content'],
+[data-slot='combobox-content'] {
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 767px) {
+  [data-slot='dropdown-menu-item'],
+  [data-slot='dropdown-menu-checkbox-item'],
+  [data-slot='dropdown-menu-radio-item'],
+  [data-slot='select-item'] {
+    min-height: 2.5rem;
+  }
+}
+
+/* 原生输入框使用浏览器光标，避免软键盘弹出后自绘光标失位。 */
+input,
+textarea {
+  caret-color: var(--foreground) !important;
+}
+
+/* 设置里的本地个性化偏好 */
+html.gl-reduce-motion *,
+html.gl-reduce-motion *::before,
+html.gl-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-gl-editor-font='small'] .cm-editor {
+  font-size: 13px;
+}
+
+html[data-gl-editor-font='large'] .cm-editor {
+  font-size: 16px;
+}

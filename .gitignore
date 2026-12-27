@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.pagescms/
+.wrangler/
+.data/
+.env*
+!.env.example
+.dev.vars*
+rust/cms_fast/target/
+wrangler.jsonc
+proxy/_worker.js
+proxy/wrangler.jsonc
