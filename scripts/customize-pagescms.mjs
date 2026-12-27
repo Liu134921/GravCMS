@@ -1677,3 +1677,37 @@ patch('node_modules/pagescms/src/features/account/account-menu.tsx', [
 ])
 
 console.log('pagescms source customized')
+
+// 移动端点击侧边栏导航项后自动收起侧栏
+patch('node_modules/pagescms/src/components/repository-shell.tsx', [
+  [
+    "import { Fragment, useState } from 'react'",
+    "import { Fragment, useEffect, useState } from 'react'",
+  ],
+  [
+    "  SidebarTrigger,\n} from '#/components/ui/sidebar'",
+    "  SidebarTrigger,\n  useSidebar,\n} from '#/components/ui/sidebar'",
+  ],
+  [
+    `  const { ref, scrolled, showFooterBorder } = useSidebarScroll()
+
+  return (
+    <Sidebar collapsible="offcanvas">`,
+    `  const { ref, scrolled, showFooterBorder } = useSidebarScroll()
+  const { setOpenMobile } = useSidebar()
+
+  useEffect(() => {
+    const handleSidebarClick = (event: MouseEvent) => {
+      const target = event.target
+      if (!(target instanceof Element)) return
+      if (!target.closest('[data-mobile="true"] a[href]')) return
+      setOpenMobile(false)
+    }
+    document.addEventListener('click', handleSidebarClick, true)
+    return () => document.removeEventListener('click', handleSidebarClick, true)
+  }, [setOpenMobile])
+
+  return (
+    <Sidebar collapsible="offcanvas">`,
+  ],
+])
