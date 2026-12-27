@@ -345,14 +345,14 @@ export function DateTimePicker({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-[18.5rem] max-w-[calc(100vw-1.5rem)] p-3"
-        collisionPadding={12}
+        className="max-h-[var(--radix-popover-content-available-height)] w-[17rem] max-w-[calc(100vw-1.5rem)] gap-0 overflow-y-auto overscroll-contain p-1.5"
+        collisionPadding={10}
         hidden={disabled}
-        sideOffset={8}
+        sideOffset={6}
       >
-        <div className="flex items-center justify-between">
+        <div className="flex shrink-0 items-center justify-between">
           <Button
-            className="h-8 gap-1 px-2 text-sm font-semibold"
+            className="h-7 gap-1 px-1.5 text-sm font-semibold"
             onClick={() => setMonthYearPicker(monthYearPicker ? false : 'year')}
             type="button"
             variant="ghost"
@@ -366,15 +366,15 @@ export function DateTimePicker({
             />
           </Button>
           <div className={cn('flex items-center gap-1', monthYearPicker ? 'hidden' : '')}>
-            <Button aria-label="上个月" variant="ghost" size="icon" type="button" onClick={onPrevMonth}>
+            <Button aria-label="上个月" className="size-7" variant="ghost" size="icon" type="button" onClick={onPrevMonth}>
               <ChevronLeftIcon />
             </Button>
-            <Button aria-label="下个月" variant="ghost" size="icon" type="button" onClick={onNextMonth}>
+            <Button aria-label="下个月" className="size-7" variant="ghost" size="icon" type="button" onClick={onNextMonth}>
               <ChevronRightIcon />
             </Button>
           </div>
         </div>
-        <div className="relative overflow-hidden">
+        <div className="relative shrink-0 overflow-hidden">
           <div
             className={cn(
               'animate-in fade-in-0 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none',
@@ -417,13 +417,13 @@ export function DateTimePicker({
                     button_previous: 'hidden',
                     button_next: 'hidden',
                     month_grid: 'w-full border-collapse',
-                    weekdays: 'flex justify-between mt-2',
-                    weekday: 'text-muted-foreground rounded-md w-9 font-normal text-[0.8rem]',
-                    week: 'flex w-full justify-between mt-2',
-                    day: 'h-9 w-9 text-center text-sm p-0 relative flex items-center justify-center [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20 rounded-1 transition-colors duration-200',
+                    weekdays: 'mt-1 flex justify-between',
+                    weekday: 'w-8 rounded-md text-center text-[0.8rem] font-normal text-muted-foreground',
+                    week: 'mt-0.5 flex w-full justify-between',
+                    day: 'relative flex h-8 w-8 items-center justify-center rounded-md p-0 text-center text-sm transition-colors duration-200 [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20',
                     day_button: cn(
                       buttonVariants({ variant: 'ghost' }),
-                      'size-9 rounded-md p-0 font-normal transition-[background-color,color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[selected=true]:bg-transparent! group-data-[selected=true]:text-primary-foreground! group-data-[selected=true]:hover:bg-transparent! group-data-[selected=true]:hover:text-primary-foreground! group-data-[selected=true]:focus-visible:bg-transparent! group-data-[selected=true]:active:translate-y-0 group-data-[selected=true]:active:scale-100 active:scale-95 motion-reduce:transition-none'
+                      'size-8 rounded-md p-0 font-normal transition-[background-color,color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[selected=true]:bg-transparent! group-data-[selected=true]:text-primary-foreground! group-data-[selected=true]:hover:bg-transparent! group-data-[selected=true]:hover:text-primary-foreground! group-data-[selected=true]:focus-visible:bg-transparent! group-data-[selected=true]:active:translate-y-0 group-data-[selected=true]:active:scale-100 active:scale-95 motion-reduce:transition-none'
                     ),
                     range_end: 'day-range-end',
                     selected:
@@ -460,9 +460,9 @@ export function DateTimePicker({
           ) : null}
         </div>
         {!hideTime && (
-          <div className="mt-2 flex items-center gap-2 border-t border-border/60 pt-2">
+          <div className="mt-0.5 flex shrink-0 items-center gap-2 border-t border-border/60 pt-1">
             <TimeWheel className="min-w-0 flex-1" value={date} onChange={setDate} min={minDate} max={maxDate} />
-            <Button className="h-10 shrink-0 px-4" onClick={onSubmit} type="button">
+            <Button className="h-9 shrink-0 px-3.5" onClick={onSubmit} type="button">
               完成
             </Button>
           </div>
@@ -586,10 +586,10 @@ function pad2(value: number) {
   return String(value).padStart(2, '0');
 }
 
-const WHEEL_ITEM_HEIGHT = 36;
+const WHEEL_ITEM_HEIGHT = 28;
 const WHEEL_FADE_STYLE: React.CSSProperties = {
-  WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, transparent 100%)',
-  maskImage: 'linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, transparent 100%)',
+  WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 17%, #000 83%, transparent 100%)',
+  maskImage: 'linear-gradient(to bottom, transparent 0%, #000 17%, #000 83%, transparent 100%)',
 };
 
 function WheelColumn({
@@ -683,7 +683,7 @@ function WheelColumn({
   return (
     <div
       aria-label={label}
-      className="relative h-full snap-y snap-mandatory overflow-y-auto overscroll-contain py-9 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="relative h-full snap-y snap-mandatory overflow-y-auto overscroll-contain py-[28px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       onPointerDown={cancelProgrammatic}
       onScroll={handleScroll}
       onTouchStart={cancelProgrammatic}
@@ -700,10 +700,10 @@ function WheelColumn({
             aria-label={`${label} ${pad2(index)}`}
             aria-selected={selected}
             className={cn(
-              'flex h-9 w-full shrink-0 snap-center items-center justify-center rounded-md bg-transparent text-sm tabular-nums outline-none transition-[color,transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-2 focus-visible:ring-ring/50 motion-reduce:transition-none',
+              'flex h-[28px] w-full shrink-0 snap-center items-center justify-center rounded-md bg-transparent text-sm tabular-nums outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring/50 motion-reduce:transition-none',
               selected
-                ? 'scale-100 font-semibold text-foreground opacity-100'
-                : 'scale-95 text-muted-foreground opacity-60 hover:opacity-90'
+                ? 'font-semibold text-foreground'
+                : 'text-foreground/65 hover:text-foreground'
             )}
             key={index}
             onClick={() => pick(index)}
@@ -755,18 +755,18 @@ function TimeWheel({
   return (
     <div
       className={cn(
-        'select-none rounded-xl border border-border/60 bg-muted/30 px-1 pb-1 pt-1',
+        'select-none rounded-xl border border-border/60 bg-muted/25 p-1',
         className
       )}
     >
-      <div className="mx-auto mb-0.5 grid w-36 grid-cols-2 text-center text-[10px] leading-4 text-muted-foreground">
+      <div className="mx-auto mb-0.5 grid w-36 grid-cols-2 text-center text-xs leading-4 text-muted-foreground">
         <span>时</span>
         <span>分</span>
       </div>
-      <div className="relative mx-auto h-[108px] w-36 overflow-hidden">
+      <div className="relative mx-auto h-[84px] w-36 overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-1 top-1/2 z-0 h-9 -translate-y-1/2 rounded-lg bg-background shadow-[0_1px_3px_rgba(0,0,0,0.06)] ring-1 ring-border/70"
+          className="pointer-events-none absolute inset-x-1 top-1/2 z-0 h-[28px] -translate-y-1/2 rounded-lg bg-background shadow-[0_1px_3px_rgba(0,0,0,0.06)] ring-1 ring-border/70"
         />
         <div
           aria-hidden="true"
