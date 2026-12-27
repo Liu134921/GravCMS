@@ -3,7 +3,7 @@
 'use client';
 
 import * as React from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
 import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
@@ -177,6 +177,50 @@ export function DateTimePicker({
 
   const [month, setMonth] = useState<Date>(initDate);
   const [date, setDate] = useState<Date>(initDate);
+  const [calendarNode, setCalendarNode] = useState<HTMLDivElement | null>(null);
+  const [selectedBox, setSelectedBox] = useState<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    monthKey: string;
+  } | null>(null);
+  const monthKey = `${month.getFullYear()}-${month.getMonth()}`;
+  const selectedDayKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+
+  useLayoutEffect(() => {
+    const root = calendarNode;
+    if (!root || !open) {
+      setSelectedBox(null);
+      return;
+    }
+    const button = root.querySelector<HTMLElement>('td[aria-selected="true"] button');
+    if (!button) {
+      setSelectedBox(null);
+      return;
+    }
+    const rootRect = root.getBoundingClientRect();
+    const rect = button.getBoundingClientRect();
+    const scaleX = root.offsetWidth && rootRect.width ? rootRect.width / root.offsetWidth : 1;
+    const scaleY = root.offsetHeight && rootRect.height ? rootRect.height / root.offsetHeight : 1;
+    const next = {
+      x: (rect.left - rootRect.left) / scaleX,
+      y: (rect.top - rootRect.top) / scaleY,
+      width: rect.width / scaleX,
+      height: rect.height / scaleY,
+      monthKey,
+    };
+    setSelectedBox((prev) =>
+      prev &&
+      prev.monthKey === next.monthKey &&
+      Math.abs(prev.x - next.x) < 0.1 &&
+      Math.abs(prev.y - next.y) < 0.1 &&
+      Math.abs(prev.width - next.width) < 0.1 &&
+      Math.abs(prev.height - next.height) < 0.1
+        ? prev
+        : next
+    );
+  }, [calendarNode, open, monthKey, selectedDayKey]);
 
   const endMonth = useMemo(() => {
     return setYear(month, getYear(month) + 1);
@@ -316,7 +360,7 @@ export function DateTimePicker({
             {format(month, 'yyyy年M月')}
             <ChevronDownIcon
               className={cn(
-                'size-3.5 transition-transform duration-200 ease-out motion-reduce:transition-none',
+                'size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
                 monthYearPicker && 'rotate-180'
               )}
             />
@@ -333,58 +377,74 @@ export function DateTimePicker({
         <div className="relative overflow-hidden">
           <div
             className={cn(
-              'animate-in fade-in-0 duration-200 ease-out motion-reduce:animate-none',
-              monthDirection === 'next' && 'slide-in-from-right-3',
-              monthDirection === 'prev' && 'slide-in-from-left-3'
+              'animate-in fade-in-0 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none',
+              monthDirection === 'next' && 'slide-in-from-right-2',
+              monthDirection === 'prev' && 'slide-in-from-left-2'
             )}
-            key={`${month.getFullYear()}-${month.getMonth()}`}
+            key={monthKey}
           >
-            <DayPicker
-              timeZone={timezone}
-              mode="single"
-              selected={date}
-              onSelect={(d) => d && onDayChanged(d)}
-              month={month}
-              endMonth={endMonth}
-              disabled={[max ? { after: max } : null, min ? { before: min } : null].filter(Boolean) as Matcher[]}
-              formatters={{ formatWeekdayName: (day: Date) => WEEKDAY_LABELS[day.getDay()] ?? '' }}
-              locale={zhCN}
-              onMonthChange={onMonthChanged}
-              weekStartsOn={1}
-              classNames={{
-                dropdowns: 'flex w-full gap-2',
-                months: 'flex w-full h-fit',
-                month: 'flex flex-col w-full',
-                month_caption: 'hidden',
-                button_previous: 'hidden',
-                button_next: 'hidden',
-                month_grid: 'w-full border-collapse',
-                weekdays: 'flex justify-between mt-2',
-                weekday: 'text-muted-foreground rounded-md w-9 font-normal text-[0.8rem]',
-                week: 'flex w-full justify-between mt-2',
-                day: 'h-9 w-9 text-center text-sm p-0 relative flex items-center justify-center [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20 rounded-1 transition-[background-color,color] duration-150',
-                day_button: cn(
-                  buttonVariants({ variant: 'ghost' }),
-                  'size-9 rounded-md p-0 font-normal transition-[background-color,color,transform,box-shadow] duration-150 ease-out active:scale-90 aria-selected:scale-105 aria-selected:opacity-100 motion-reduce:transition-none'
-                ),
-                range_end: 'day-range-end',
-                selected:
-                  'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground rounded-l-md rounded-r-md',
-                today: 'bg-accent text-accent-foreground',
-                outside:
-                  'day-outside text-muted-foreground opacity-50 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30',
-                disabled: 'text-muted-foreground opacity-50',
-                range_middle: 'aria-selected:bg-accent aria-selected:text-accent-foreground',
-                hidden: 'invisible',
-              }}
-              showOutsideDays={true}
-              {...props}
-            />
+            <div className="relative" ref={setCalendarNode}>
+              {selectedBox ? (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-0 top-0 z-0 rounded-md bg-primary shadow-[0_2px_8px_rgba(0,0,0,0.12)] transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                  key={selectedBox.monthKey}
+                  style={{
+                    width: selectedBox.width,
+                    height: selectedBox.height,
+                    transform: `translate3d(${selectedBox.x}px, ${selectedBox.y}px, 0)`,
+                  }}
+                />
+              ) : null}
+              <div className="relative z-10">
+                <DayPicker
+                  timeZone={timezone}
+                  mode="single"
+                  selected={date}
+                  onSelect={(d) => d && onDayChanged(d)}
+                  month={month}
+                  endMonth={endMonth}
+                  disabled={[max ? { after: max } : null, min ? { before: min } : null].filter(Boolean) as Matcher[]}
+                  formatters={{ formatWeekdayName: (day: Date) => WEEKDAY_LABELS[day.getDay()] ?? '' }}
+                  locale={zhCN}
+                  onMonthChange={onMonthChanged}
+                  weekStartsOn={1}
+                  classNames={{
+                    dropdowns: 'flex w-full gap-2',
+                    months: 'flex w-full h-fit',
+                    month: 'flex flex-col w-full',
+                    month_caption: 'hidden',
+                    button_previous: 'hidden',
+                    button_next: 'hidden',
+                    month_grid: 'w-full border-collapse',
+                    weekdays: 'flex justify-between mt-2',
+                    weekday: 'text-muted-foreground rounded-md w-9 font-normal text-[0.8rem]',
+                    week: 'flex w-full justify-between mt-2',
+                    day: 'h-9 w-9 text-center text-sm p-0 relative flex items-center justify-center [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20 rounded-1 transition-colors duration-200',
+                    day_button: cn(
+                      buttonVariants({ variant: 'ghost' }),
+                      'size-9 rounded-md p-0 font-normal transition-[background-color,color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[selected=true]:bg-transparent! group-data-[selected=true]:text-primary-foreground! group-data-[selected=true]:hover:bg-transparent! group-data-[selected=true]:hover:text-primary-foreground! group-data-[selected=true]:focus-visible:bg-transparent! group-data-[selected=true]:active:translate-y-0 group-data-[selected=true]:active:scale-100 active:scale-95 motion-reduce:transition-none'
+                    ),
+                    range_end: 'day-range-end',
+                    selected:
+                      'group rounded-md bg-transparent! text-primary-foreground hover:bg-transparent! focus:bg-transparent!',
+                    today: 'rounded-md bg-accent text-accent-foreground',
+                    outside:
+                      'day-outside text-muted-foreground opacity-50 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30',
+                    disabled: 'text-muted-foreground opacity-50',
+                    range_middle: 'aria-selected:bg-accent aria-selected:text-accent-foreground',
+                    hidden: 'invisible',
+                  }}
+                  showOutsideDays={true}
+                  {...props}
+                />
+              </div>
+            </div>
           </div>
           {monthYearPicker ? (
             <div className="absolute inset-0 z-10 bg-popover">
               <div
-                className="h-full animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none"
+                className="h-full animate-in fade-in-0 zoom-in-95 duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
                 key={monthYearPicker}
               >
                 <MonthYearPicker
@@ -400,9 +460,9 @@ export function DateTimePicker({
           ) : null}
         </div>
         {!hideTime && (
-          <div className="mt-1 flex items-center gap-2">
-            <TimeInput value={date} onChange={setDate} min={minDate} max={maxDate} />
-            <Button className="h-10 px-4" onClick={onSubmit} type="button">
+          <div className="mt-2 flex items-center gap-2 border-t border-border/60 pt-2">
+            <TimeWheel className="min-w-0 flex-1" value={date} onChange={setDate} min={minDate} max={maxDate} />
+            <Button className="h-10 shrink-0 px-4" onClick={onSubmit} type="button">
               完成
             </Button>
           </div>
@@ -526,33 +586,153 @@ function pad2(value: number) {
   return String(value).padStart(2, '0');
 }
 
-function numberFromDraft(text: string, fallback: number, max: number) {
-  const trimmed = text.trim();
-  if (!/^\d{1,2}$/.test(trimmed)) return fallback;
-  return Math.min(max, Math.max(0, Number(trimmed)));
+const WHEEL_ITEM_HEIGHT = 36;
+const WHEEL_FADE_STYLE: React.CSSProperties = {
+  WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, transparent 100%)',
+  maskImage: 'linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, transparent 100%)',
+};
+
+function WheelColumn({
+  label,
+  count,
+  value,
+  onChange,
+}: {
+  label: string;
+  count: number;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const valueRef = useRef(value);
+  valueRef.current = value;
+  const programmaticRef = useRef<number | null>(null);
+  const settleTimerRef = useRef<number | null>(null);
+
+  const clearSettleTimer = () => {
+    if (settleTimerRef.current !== null) {
+      window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = null;
+    }
+  };
+
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTop = valueRef.current * WHEEL_ITEM_HEIGHT;
+  }, []);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || programmaticRef.current !== null) return;
+    const index = Math.round(el.scrollTop / WHEEL_ITEM_HEIGHT);
+    if (index !== value) {
+      el.scrollTop = value * WHEEL_ITEM_HEIGHT;
+    }
+  }, [value]);
+
+  useEffect(() => {
+    return () => clearSettleTimer();
+  }, []);
+
+  const handleScroll = () => {
+    if (programmaticRef.current !== null) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    const next = Math.min(count - 1, Math.max(0, Math.round(el.scrollTop / WHEEL_ITEM_HEIGHT)));
+    if (next !== valueRef.current) onChange(next);
+  };
+
+  const cancelProgrammatic = () => {
+    if (programmaticRef.current === null) return;
+    programmaticRef.current = null;
+    clearSettleTimer();
+  };
+
+  const pick = (next: number) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const clamped = Math.min(count - 1, Math.max(0, next));
+    if (clamped === valueRef.current) {
+      el.scrollTo({ top: clamped * WHEEL_ITEM_HEIGHT, behavior: 'smooth' });
+      return;
+    }
+    clearSettleTimer();
+    programmaticRef.current = clamped;
+    onChange(clamped);
+    el.scrollTo({ top: clamped * WHEEL_ITEM_HEIGHT, behavior: 'smooth' });
+    settleTimerRef.current = window.setTimeout(() => {
+      programmaticRef.current = null;
+      settleTimerRef.current = null;
+      const current = scrollRef.current;
+      if (!current) return;
+      const index = Math.round(current.scrollTop / WHEEL_ITEM_HEIGHT);
+      if (index !== valueRef.current) {
+        current.scrollTo({ top: valueRef.current * WHEEL_ITEM_HEIGHT, behavior: 'smooth' });
+      }
+    }, 420);
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    const delta = event.key === 'ArrowUp' ? -1 : 1;
+    pick((index + delta + count) % count);
+  };
+
+  return (
+    <div
+      aria-label={label}
+      className="relative h-full snap-y snap-mandatory overflow-y-auto overscroll-contain py-9 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      onPointerDown={cancelProgrammatic}
+      onScroll={handleScroll}
+      onTouchStart={cancelProgrammatic}
+      onWheel={cancelProgrammatic}
+      ref={scrollRef}
+      role="listbox"
+      style={WHEEL_FADE_STYLE}
+      tabIndex={-1}
+    >
+      {Array.from({ length: count }, (_, index) => {
+        const selected = index === value;
+        return (
+          <button
+            aria-label={`${label} ${pad2(index)}`}
+            aria-selected={selected}
+            className={cn(
+              'flex h-9 w-full shrink-0 snap-center items-center justify-center rounded-md bg-transparent text-sm tabular-nums outline-none transition-[color,transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-2 focus-visible:ring-ring/50 motion-reduce:transition-none',
+              selected
+                ? 'scale-100 font-semibold text-foreground opacity-100'
+                : 'scale-95 text-muted-foreground opacity-60 hover:opacity-90'
+            )}
+            key={index}
+            onClick={() => pick(index)}
+            onKeyDown={(event) => onKeyDown(event, index)}
+            role="option"
+            tabIndex={selected ? 0 : -1}
+            type="button"
+          >
+            {pad2(index)}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
-function TimeInput({
+function TimeWheel({
   value,
   onChange,
   min,
   max,
+  className,
 }: {
   value: Date;
   onChange: (date: Date) => void;
   min?: Date;
   max?: Date;
+  className?: string;
 }) {
-  const [hourText, setHourText] = useState(() => pad2(value.getHours()));
-  const [minuteText, setMinuteText] = useState(() => pad2(value.getMinutes()));
-  const hourRef = useRef<HTMLInputElement>(null);
-  const minuteRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setHourText(pad2(value.getHours()));
-    setMinuteText(pad2(value.getMinutes()));
-  }, [value]);
-
   const applyTime = useCallback(
     (hh: number, mm: number) => {
       let next = setMilliseconds(setSeconds(setMinutes(setHours(value, hh), mm), 0), 0);
@@ -563,111 +743,42 @@ function TimeInput({
     [max, min, onChange, value]
   );
 
-  const commitDraft = useCallback(() => {
-    const hh = numberFromDraft(hourText, value.getHours(), 23);
-    const mm = numberFromDraft(minuteText, value.getMinutes(), 59);
-    setHourText(pad2(hh));
-    setMinuteText(pad2(mm));
-    if (hh !== value.getHours() || mm !== value.getMinutes()) {
-      applyTime(hh, mm);
-    }
-  }, [applyTime, hourText, minuteText, value]);
-
-  const onHourChange = (raw: string) => {
-    const digits = raw.replace(/\D/g, '').slice(0, 2);
-    setHourText(digits);
-    if (digits.length === 2) {
-      const hh = Number(digits);
-      if (hh <= 23) {
-        const mm = numberFromDraft(minuteText, value.getMinutes(), 59);
-        applyTime(hh, mm);
-        requestAnimationFrame(() => {
-          minuteRef.current?.focus();
-          minuteRef.current?.select();
-        });
-      }
-    }
-  };
-
-  const onMinuteChange = (raw: string) => {
-    const digits = raw.replace(/\D/g, '').slice(0, 2);
-    setMinuteText(digits);
-    if (digits.length === 2) {
-      const mm = Number(digits);
-      if (mm <= 59) {
-        const hh = numberFromDraft(hourText, value.getHours(), 23);
-        applyTime(hh, mm);
-      }
-    }
-  };
-
-  const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>, field: 'hour' | 'minute') => {
-    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      event.preventDefault();
-      const delta = event.key === 'ArrowUp' ? 1 : -1;
-      const hh = numberFromDraft(hourText, value.getHours(), 23);
-      const mm = numberFromDraft(minuteText, value.getMinutes(), 59);
-      if (field === 'hour') {
-        applyTime((hh + delta + 24) % 24, mm);
-      } else {
-        const total = (hh * 60 + mm + delta + 1440) % 1440;
-        applyTime(Math.floor(total / 60), total % 60);
-      }
-      event.currentTarget.select();
-      return;
-    }
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      commitDraft();
-      event.currentTarget.blur();
-      return;
-    }
-    if (event.key === ':' && field === 'hour') {
-      event.preventDefault();
-      minuteRef.current?.focus();
-      minuteRef.current?.select();
-    }
-  };
+  const onHourChange = useCallback(
+    (hh: number) => applyTime(hh, value.getMinutes()),
+    [applyTime, value]
+  );
+  const onMinuteChange = useCallback(
+    (mm: number) => applyTime(value.getHours(), mm),
+    [applyTime, value]
+  );
 
   return (
-    <div className="flex h-10 min-w-0 flex-1 items-center gap-1 rounded-lg border border-input bg-background px-2.5 shadow-xs transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/40">
-      <Clock className="pointer-events-none size-4 shrink-0 text-muted-foreground" />
-      <input
-        ref={hourRef}
-        aria-label="小时"
-        autoComplete="off"
-        className="h-full w-8 min-w-0 bg-transparent p-0 text-center text-sm font-semibold tabular-nums outline-none placeholder:text-muted-foreground/60"
-        inputMode="numeric"
-        maxLength={2}
-        onBlur={commitDraft}
-        onChange={(event) => onHourChange(event.target.value)}
-        onFocus={(event) => event.currentTarget.select()}
-        onKeyDown={(event) => onKeyDown(event, 'hour')}
-        pattern="[0-9]*"
-        placeholder="时"
-        type="text"
-        value={hourText}
-      />
-      <span aria-hidden="true" className="pointer-events-none text-sm font-semibold text-muted-foreground">
-        :
-      </span>
-      <input
-        ref={minuteRef}
-        aria-label="分钟"
-        autoComplete="off"
-        className="h-full w-8 min-w-0 bg-transparent p-0 text-center text-sm font-semibold tabular-nums outline-none placeholder:text-muted-foreground/60"
-        inputMode="numeric"
-        maxLength={2}
-        onBlur={commitDraft}
-        onChange={(event) => onMinuteChange(event.target.value)}
-        onFocus={(event) => event.currentTarget.select()}
-        onKeyDown={(event) => onKeyDown(event, 'minute')}
-        pattern="[0-9]*"
-        placeholder="分"
-        type="text"
-        value={minuteText}
-      />
-      <span className="pointer-events-none ml-auto text-[11px] text-muted-foreground">24 小时制</span>
+    <div
+      className={cn(
+        'select-none rounded-xl border border-border/60 bg-muted/30 px-1 pb-1 pt-1',
+        className
+      )}
+    >
+      <div className="mx-auto mb-0.5 grid w-36 grid-cols-2 text-center text-[10px] leading-4 text-muted-foreground">
+        <span>时</span>
+        <span>分</span>
+      </div>
+      <div className="relative mx-auto h-[108px] w-36 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-1 top-1/2 z-0 h-9 -translate-y-1/2 rounded-lg bg-background shadow-[0_1px_3px_rgba(0,0,0,0.06)] ring-1 ring-border/70"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-1/2 z-30 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground"
+        >
+          :
+        </div>
+        <div className="relative z-20 grid h-full grid-cols-2">
+          <WheelColumn label="小时" count={24} value={value.getHours()} onChange={onHourChange} />
+          <WheelColumn label="分钟" count={60} value={value.getMinutes()} onChange={onMinuteChange} />
+        </div>
+      </div>
     </div>
   );
 }
