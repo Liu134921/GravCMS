@@ -358,6 +358,7 @@ copyFileSync(new URL('./favicon.svg', import.meta.url), 'node_modules/pagescms/p
 copyFileSync(new URL('./favicon.ico', import.meta.url), 'node_modules/pagescms/public/favicon.ico')
 copyFileSync(new URL('./code-mirror-field.tsx', import.meta.url), 'node_modules/pagescms/src/components/code-mirror-field.tsx')
 copyFileSync(new URL('./gravlens-date-picker.tsx', import.meta.url), 'node_modules/pagescms/src/components/gravlens-date-picker.tsx')
+copyFileSync(new URL('./shadcn-datetime-picker.tsx', import.meta.url), 'node_modules/pagescms/src/components/shadcn-datetime-picker.tsx')
 copyFileSync(new URL('./gravlens-password-settings.tsx', import.meta.url), 'node_modules/pagescms/src/features/settings/gravlens-password-settings.tsx')
 copyFileSync(new URL('./gravlens-default-repository-settings.tsx', import.meta.url), 'node_modules/pagescms/src/features/settings/gravlens-default-repository-settings.tsx')
 copyFileSync(new URL('./gravlens-settings-center.tsx', import.meta.url), 'node_modules/pagescms/src/features/settings/gravlens-settings-center.tsx')
