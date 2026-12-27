@@ -4,6 +4,8 @@ GravCMS 是面向 Astro 博客的自托管内容后台，基于 [Pages CMS](http
 
 线上示例：<https://cms.gravlens.zh.kg>
 
+第一次部署请直接看：[小白部署教程](docs/DEPLOY.md)。
+
 ## 功能
 
 - 使用 GitHub 仓库管理文章、动态、项目、关于页、留言板和友链页，支持图片上传

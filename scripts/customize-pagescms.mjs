@@ -1716,7 +1716,7 @@ patch('node_modules/pagescms/src/components/repository-shell.tsx', [
 patch('node_modules/pagescms/src/features/repository/overview-shortcuts.tsx', [
   [
     '  const links = getConfigurationNavigation(configuration)',
-    '  const links = getConfigurationNavigation(configuration)\n  const quickLinks = links.filter((node) => node.type === \'collection\')',
+    '  const links = getConfigurationNavigation(configuration)\n  const quickLinkNames = [\'posts\', \'dynamic\', \'projects\', \'friends\', \'announcement\', \'guestbook\']\n  const quickLinks = quickLinkNames.flatMap((name) =>\n    links.filter((node) => node.name === name),\n  )',
   ],
   [
     '  if (!links.length && !actions.length) return null',

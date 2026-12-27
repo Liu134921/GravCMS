@@ -17,7 +17,9 @@
     "deploy": "wrangler deploy",
     "build:rust-cache": "node scripts/build-rust-cache.mjs",
     "prebuild": "node scripts/customize-pagescms.mjs",
-    "postbuild": "node scripts/optimize-output.mjs"
+    "postbuild": "node scripts/optimize-output.mjs",
+    "deploy:worker": "wrangler deploy -c dist/worker/wrangler.json",
+    "deploy:pages": "node scripts/deploy-pages.mjs"
   },
   "dependencies": {
     "pagescms": "^3.9.0",
