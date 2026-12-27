@@ -12,35 +12,26 @@ import ArrowUp01Icon from '@hugeicons/core-free-icons/ArrowUp01Icon';
 import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import Clock01Icon from '@hugeicons/core-free-icons/Clock01Icon';
-import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
 import {
-  addHours,
   addMonths,
-  endOfDay,
-  endOfHour,
-  endOfMinute,
   endOfMonth,
   endOfYear,
   format,
   getMonth,
   getYear,
-  parse,
   setHours,
-  setMilliseconds,
   setMinutes,
   setMonth as setMonthFns,
   setSeconds,
   setYear,
-  startOfDay,
-  startOfHour,
-  startOfMinute,
   startOfMonth,
   startOfYear,
-  subHours,
   subMonths,
 } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 import { DayPicker, type Matcher, TZDate } from 'react-day-picker';
+import { WheelPicker, WheelPickerWrapper, type WheelPickerOption } from '@ncdai/react-wheel-picker';
+import '@ncdai/react-wheel-picker/style.css';
 
 import { cn } from '#/lib/cn';
 import { Button, buttonVariants } from '#/components/ui/button';
@@ -68,13 +59,7 @@ function ChevronLeftIcon({ className }: { className?: string }) {
 function ChevronRightIcon({ className }: { className?: string }) {
   return <HugeiconsIcon aria-hidden="true" className={className ?? 'size-4'} icon={ArrowRight01Icon} />;
 }
-function CheckIcon({ className }: { className?: string }) {
-  return <HugeiconsIcon aria-hidden="true" className={className ?? 'size-4'} icon={Tick02Icon} />;
-}
-
 const WEEKDAY_LABELS = ['日', '一', '二', '三', '四', '五', '六'];
-const AM_VALUE = 0;
-const PM_VALUE = 1;
 
 export type CalendarProps = Omit<React.ComponentProps<typeof DayPicker>, 'mode'>;
 
@@ -569,19 +554,12 @@ function MonthYearPicker({
   );
 }
 
-interface TimeOption {
-  value: number;
-  label: string;
-  disabled: boolean;
-}
-
 function TimePicker({
   value,
   onChange,
-  use12HourFormat,
+  timePicker,
   min,
   max,
-  timePicker,
 }: {
   use12HourFormat?: boolean;
   value: Date;
@@ -590,185 +568,62 @@ function TimePicker({
   max?: Date;
   timePicker?: DateTimePickerProps['timePicker'];
 }) {
-  const formatStr = useMemo(
-    () => (use12HourFormat ? 'yyyy-MM-dd hh:mm:ss.SSS a xxxx' : 'yyyy-MM-dd HH:mm:ss.SSS xxxx'),
-    [use12HourFormat]
-  );
-  const [ampm, setAmpm] = useState(format(value, 'a') === 'AM' ? AM_VALUE : PM_VALUE);
-  const [hour, setHour] = useState(use12HourFormat ? +format(value, 'hh') : value.getHours());
-  const [minute, setMinute] = useState(value.getMinutes());
-  const [second, setSecond] = useState(value.getSeconds());
-
-  useEffect(() => {
-    onChange(buildTime({ use12HourFormat, value, formatStr, hour, minute, second, ampm }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hour, minute, second, ampm, formatStr, use12HourFormat]);
-
-  const _hourIn24h = useMemo(() => {
-    return use12HourFormat ? (hour % 12) + ampm * 12 : hour;
-  }, [hour, use12HourFormat, ampm]);
-
-  const hours: TimeOption[] = useMemo(
-    () =>
-      Array.from({ length: use12HourFormat ? 12 : 24 }, (_, i) => {
-        let disabled = false;
-        const hourValue = use12HourFormat ? (i === 0 ? 12 : i) : i;
-        const hDate = setHours(value, use12HourFormat ? i + ampm * 12 : i);
-        const hStart = startOfHour(hDate);
-        const hEnd = endOfHour(hDate);
-        if (min && hEnd < min) disabled = true;
-        if (max && hStart > max) disabled = true;
-        return {
-          value: hourValue,
-          label: hourValue.toString().padStart(2, '0'),
-          disabled,
-        };
-      }),
-    [value, min, max, use12HourFormat, ampm]
-  );
-  const minutes: TimeOption[] = useMemo(() => {
-    const anchorDate = setHours(value, _hourIn24h);
-    return Array.from({ length: 60 }, (_, i) => {
-      let disabled = false;
-      const mDate = setMinutes(anchorDate, i);
-      const mStart = startOfMinute(mDate);
-      const mEnd = endOfMinute(mDate);
-      if (min && mEnd < min) disabled = true;
-      if (max && mStart > max) disabled = true;
-      return {
-        value: i,
-        label: i.toString().padStart(2, '0'),
-        disabled,
-      };
-    });
-  }, [value, _hourIn24h, min, max]);
-  const seconds: TimeOption[] = useMemo(() => {
-    const anchorDate = setMilliseconds(setMinutes(setHours(value, _hourIn24h), minute), 0);
-    const _min = min ? setMilliseconds(min, 0) : undefined;
-    const _max = max ? setMilliseconds(max, 0) : undefined;
-    return Array.from({ length: 60 }, (_, i) => {
-      let disabled = false;
-      const sDate = setSeconds(anchorDate, i);
-      if (_min && sDate < _min) disabled = true;
-      if (_max && sDate > _max) disabled = true;
-      return {
-        value: i,
-        label: i.toString().padStart(2, '0'),
-        disabled,
-      };
-    });
-  }, [value, minute, min, max, _hourIn24h]);
-  const ampmOptions = useMemo(() => {
-    const startD = startOfDay(value);
-    const endD = endOfDay(value);
-    return [
-      { value: AM_VALUE, label: 'AM' },
-      { value: PM_VALUE, label: 'PM' },
-    ].map((v) => {
-      let disabled = false;
-      const start = addHours(startD, v.value * 12);
-      const end = subHours(endD, (1 - v.value) * 12);
-      if (min && end < min) disabled = true;
-      if (max && start > max) disabled = true;
-      return { ...v, disabled };
-    });
-  }, [value, min, max]);
-
   const [open, setOpen] = useState(false);
+  const currentHour = value.getHours();
+  const currentMinute = value.getMinutes();
+  const showHour = !timePicker || timePicker.hour;
+  const showMinute = !timePicker || timePicker.minute;
 
-  const hourRef = useRef<HTMLDivElement>(null);
-  const minuteRef = useRef<HTMLDivElement>(null);
-  const secondRef = useRef<HTMLDivElement>(null);
+  const hourOptions = useMemo<WheelPickerOption<number>[]>(() => {
+    if (!showHour) return [];
+    return Array.from({ length: 24 }, (_, hour) => {
+      const start = setHours(setMinutes(setSeconds(new Date(value), 0), 0), hour);
+      const end = setHours(setMinutes(setSeconds(new Date(value), 59), 59), hour);
+      const disabled = (!!min && end < min) || (!!max && start > max);
+      return {
+        value: hour,
+        label: hour.toString().padStart(2, '0'),
+        disabled,
+      };
+    });
+  }, [showHour, value, min, max]);
 
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      if (open) {
-        hourRef.current?.scrollIntoView({ behavior: 'auto' });
-        minuteRef.current?.scrollIntoView({ behavior: 'auto' });
-        secondRef.current?.scrollIntoView({ behavior: 'auto' });
-      }
-    }, 1);
-    return () => clearTimeout(timeoutId);
-  }, [open]);
+  const minuteOptions = useMemo<WheelPickerOption<number>[]>(() => {
+    if (!showMinute) return [];
+    return Array.from({ length: 60 }, (_, minute) => {
+      const candidate = setHours(setMinutes(setSeconds(new Date(value), 0), minute), currentHour);
+      const disabled = (!!min && candidate < min) || (!!max && candidate > max);
+      return {
+        value: minute,
+        label: minute.toString().padStart(2, '0'),
+        disabled,
+      };
+    });
+  }, [showMinute, value, currentHour, min, max]);
 
-  const onHourChange = useCallback(
-    (v: TimeOption) => {
-      if (min) {
-        const newTime = buildTime({ use12HourFormat, value, formatStr, hour: v.value, minute, second, ampm });
-        if (newTime < min) {
-          setMinute(min.getMinutes());
-          setSecond(min.getSeconds());
-        }
-      }
-      if (max) {
-        const newTime = buildTime({ use12HourFormat, value, formatStr, hour: v.value, minute, second, ampm });
-        if (newTime > max) {
-          setMinute(max.getMinutes());
-          setSecond(max.getSeconds());
-        }
-      }
-      setHour(v.value);
+  const commitTime = useCallback(
+    (nextHour: number, nextMinute: number) => {
+      let next = setHours(setMinutes(setSeconds(new Date(value), 0), nextMinute), nextHour);
+      if (min && next < min) next = new Date(min);
+      if (max && next > max) next = new Date(max);
+      onChange(next);
     },
-    [setHour, use12HourFormat, value, formatStr, minute, second, ampm, min, max]
-  );
-
-  const onMinuteChange = useCallback(
-    (v: TimeOption) => {
-      if (min) {
-        const newTime = buildTime({ use12HourFormat, value, formatStr, hour, minute: v.value, second, ampm });
-        if (newTime < min) {
-          setSecond(min.getSeconds());
-        }
-      }
-      if (max) {
-        const newTime = buildTime({ use12HourFormat, value, formatStr, hour, minute: v.value, second, ampm });
-        if (newTime > max) {
-          setSecond(max.getSeconds());
-        }
-      }
-      setMinute(v.value);
-    },
-    [setMinute, use12HourFormat, value, formatStr, hour, second, ampm, min, max]
-  );
-
-  const onAmpmChange = useCallback(
-    (v: TimeOption) => {
-      if (min) {
-        const newTime = buildTime({ use12HourFormat, value, formatStr, hour, minute, second, ampm: v.value });
-        if (newTime < min) {
-          const minH = min.getHours() % 12;
-          setHour(minH === 0 ? 12 : minH);
-          setMinute(min.getMinutes());
-          setSecond(min.getSeconds());
-        }
-      }
-      if (max) {
-        const newTime = buildTime({ use12HourFormat, value, formatStr, hour, minute, second, ampm: v.value });
-        if (newTime > max) {
-          const maxH = max.getHours() % 12;
-          setHour(maxH === 0 ? 12 : maxH);
-          setMinute(max.getMinutes());
-          setSecond(max.getSeconds());
-        }
-      }
-      setAmpm(v.value);
-    },
-    [setAmpm, use12HourFormat, value, formatStr, hour, minute, second, min, max]
+    [value, min, max, onChange]
   );
 
   const display = useMemo(() => {
     const parts: string[] = [];
-    if (!timePicker || timePicker.hour) {
-      parts.push(use12HourFormat ? 'hh' : 'HH');
-    }
-    if (!timePicker || timePicker.minute) {
-      parts.push('mm');
-    }
-    if (!timePicker || timePicker.second) {
-      parts.push('ss');
-    }
-    return format(value, parts.join(':') + (use12HourFormat ? ' a' : ''));
-  }, [value, use12HourFormat, timePicker]);
+    if (showHour) parts.push('HH');
+    if (showMinute) parts.push('mm');
+    if (!timePicker || timePicker.second) parts.push('ss');
+    return format(value, parts.join(':'));
+  }, [value, showHour, showMinute, timePicker]);
+
+  const wheelClassNames = {
+    optionItem: 'text-muted-foreground',
+    highlightWrapper: 'bg-accent text-accent-foreground',
+    highlightItem: 'font-semibold text-foreground',
+  };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -785,132 +640,30 @@ function TimePicker({
           <ChevronDownIcon className="ml-2 size-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="gravlens-picker p-0" side="top" collisionPadding={8}>
-        <div className="flex-col gap-2 p-2">
-          <div className="flex h-56 grow">
-            {(!timePicker || timePicker.hour) && (
-              <ScrollArea className="h-full flex-grow">
-                <div className="flex grow flex-col items-stretch overflow-y-auto pe-2 pb-48">
-                  {hours.map((v) => (
-                    <div key={v.value} ref={v.value === hour ? hourRef : undefined}>
-                      <TimeItem
-                        option={v}
-                        selected={v.value === hour}
-                        onSelect={onHourChange}
-                        className="h-8"
-                        disabled={v.disabled}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </ScrollArea>
-            )}
-            {(!timePicker || timePicker.minute) && (
-              <ScrollArea className="h-full flex-grow">
-                <div className="flex grow flex-col items-stretch overflow-y-auto pe-2 pb-48">
-                  {minutes.map((v) => (
-                    <div key={v.value} ref={v.value === minute ? minuteRef : undefined}>
-                      <TimeItem
-                        option={v}
-                        selected={v.value === minute}
-                        onSelect={onMinuteChange}
-                        className="h-8"
-                        disabled={v.disabled}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </ScrollArea>
-            )}
-            {(!timePicker || timePicker.second) && (
-              <ScrollArea className="h-full flex-grow">
-                <div className="flex grow flex-col items-stretch overflow-y-auto pe-2 pb-48">
-                  {seconds.map((v) => (
-                    <div key={v.value} ref={v.value === second ? secondRef : undefined}>
-                      <TimeItem
-                        option={v}
-                        selected={v.value === second}
-                        onSelect={(v) => setSecond(v.value)}
-                        className="h-8"
-                        disabled={v.disabled}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </ScrollArea>
-            )}
-            {use12HourFormat && (
-              <ScrollArea className="h-full flex-grow">
-                <div className="flex grow flex-col items-stretch overflow-y-auto pe-2">
-                  {ampmOptions.map((v) => (
-                    <TimeItem
-                      key={v.value}
-                      option={v}
-                      selected={v.value === ampm}
-                      onSelect={onAmpmChange}
-                      className="h-8"
-                      disabled={v.disabled}
-                    />
-                  ))}
-                </div>
-              </ScrollArea>
-            )}
-          </div>
-        </div>
+      <PopoverContent className="gravlens-picker w-60 p-2" side="top" collisionPadding={8}>
+        <WheelPickerWrapper className="w-full px-1">
+          {showHour && (
+            <WheelPicker
+              classNames={wheelClassNames}
+              optionItemHeight={32}
+              options={hourOptions}
+              value={currentHour}
+              visibleCount={12}
+              onValueChange={(nextHour) => commitTime(nextHour, currentMinute)}
+            />
+          )}
+          {showMinute && (
+            <WheelPicker
+              classNames={wheelClassNames}
+              optionItemHeight={32}
+              options={minuteOptions}
+              value={currentMinute}
+              visibleCount={12}
+              onValueChange={(nextMinute) => commitTime(currentHour, nextMinute)}
+            />
+          )}
+        </WheelPickerWrapper>
       </PopoverContent>
     </Popover>
   );
-}
-
-const TimeItem = ({
-  option,
-  selected,
-  onSelect,
-  className,
-  disabled,
-}: {
-  option: TimeOption;
-  selected: boolean;
-  onSelect: (option: TimeOption) => void;
-  className?: string;
-  disabled?: boolean;
-}) => {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      className={cn('flex justify-center px-1 pe-2 ps-1', className)}
-      onClick={() => onSelect(option)}
-      disabled={disabled}
-    >
-      <div className="w-4">{selected && <CheckIcon className="my-auto size-4" />}</div>
-      <span className="ms-2">{option.label}</span>
-    </Button>
-  );
-};
-
-interface BuildTimeOptions {
-  use12HourFormat?: boolean;
-  value: Date;
-  formatStr: string;
-  hour: number;
-  minute: number;
-  second: number;
-  ampm: number;
-}
-
-function buildTime(options: BuildTimeOptions) {
-  const { use12HourFormat, value, formatStr, hour, minute, second, ampm } = options;
-  let date: Date;
-  if (use12HourFormat) {
-    const dateStrRaw = format(value, formatStr);
-    let dateStr = dateStrRaw.slice(0, 11) + hour.toString().padStart(2, '0') + dateStrRaw.slice(13);
-    dateStr = dateStr.slice(0, 14) + minute.toString().padStart(2, '0') + dateStr.slice(16);
-    dateStr = dateStr.slice(0, 17) + second.toString().padStart(2, '0') + dateStr.slice(19);
-    dateStr = dateStr.slice(0, 24) + (ampm == AM_VALUE ? 'AM' : 'PM') + dateStr.slice(26);
-    date = parse(dateStr, formatStr, value);
-  } else {
-    date = setHours(setMinutes(setSeconds(value, second), minute), hour);
-  }
-  return date;
 }

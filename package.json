@@ -23,6 +23,7 @@
     "deploy:pages": "node scripts/deploy-pages.mjs"
   },
   "dependencies": {
+    "@ncdai/react-wheel-picker": "^1.2.4",
     "pagescms": "^3.9.0",
     "react": "19.3.1",
     "react-day-picker": "9",
