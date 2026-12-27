@@ -1711,3 +1711,19 @@ patch('node_modules/pagescms/src/components/repository-shell.tsx', [
     <Sidebar collapsible="offcanvas">`,
   ],
 ])
+
+// 概览快捷入口只保留高频内容集合，减少按钮噪声
+patch('node_modules/pagescms/src/features/repository/overview-shortcuts.tsx', [
+  [
+    '  const links = getConfigurationNavigation(configuration)',
+    '  const links = getConfigurationNavigation(configuration)\n  const quickLinks = links.filter((node) => node.type === \'collection\')',
+  ],
+  [
+    '  if (!links.length && !actions.length) return null',
+    '  if (!quickLinks.length && !actions.length) return null',
+  ],
+  [
+    '        {links.map((node) => {',
+    '        {quickLinks.map((node) => {',
+  ],
+])
