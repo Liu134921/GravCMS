@@ -9,6 +9,7 @@
 - 一个 GitHub 账号，用来放博客仓库
 - 一个 Cloudflare 账号，用来跑 CMS
 - Node.js 22.19 或更新版本
+- Bun 1.3 或更新版本（安装依赖与运行脚本）
 - 一个域名（可选；没有也可以先用 `.pages.dev` 地址）
 
 GitHub 仓库里需要有 `.pages.yml`，它告诉 CMS 能编辑哪些文件。
@@ -18,14 +19,14 @@ GitHub 仓库里需要有 `.pages.yml`，它告诉 CMS 能编辑哪些文件。
 ```bash
 git clone https://github.com/YOUR_NAME/GravCMS.git
 cd GravCMS
-npm install
+bun install
 cp .env.example .env.local
 ```
 
 创建 GitHub App：
 
 ```bash
-npm run setup:github-app
+bun run setup:github-app
 ```
 
 按提示在浏览器里完成授权。它会生成 `.env.local` 所需的 GitHub App 配置；如果只改密码账号，也可以先跳过 GitHub App，但绑定 GitHub 仓库前必须配置。
@@ -33,8 +34,8 @@ npm run setup:github-app
 初始化本地数据库并启动：
 
 ```bash
-npm run migrate -- --local
-npm run dev
+bun run migrate -- --local
+bun run dev
 ```
 
 打开 <http://localhost:3000>，先注册一个账号，再用它登录。
@@ -52,7 +53,7 @@ cp proxy/_worker.template.js proxy/_worker.js
 ### 2.1 创建 D1 数据库
 
 ```bash
-npx wrangler d1 create grav-cms-db
+bunx wrangler d1 create grav-cms-db
 ```
 
 命令会输出 `database_id`，把它填进 `wrangler.jsonc` 的 `d1_databases[0].database_id`。
@@ -66,7 +67,7 @@ npx wrangler d1 create grav-cms-db
 ### 2.2 生成线上 GitHub App 配置
 
 ```bash
-npm run setup:github-app -- --mode production --base-url https://cms.example.com --app-name your-cms-name
+bun run setup:github-app -- --mode production --base-url https://cms.example.com --app-name your-cms-name
 ```
 
 按提示完成。它会生成 `.env.production.local`。里面包含：
@@ -94,14 +95,14 @@ GitHub App 的 OAuth 回调地址是 `https://cms.example.com/api/auth/callback/
 
 ```bash
 grep -E '^(BETTER_AUTH_SECRET|CRYPTO_KEY|GITHUB_APP_)=' .env.production.local > .worker-secrets.env
-npx wrangler secret bulk .worker-secrets.env -c wrangler.jsonc
+bunx wrangler secret bulk .worker-secrets.env -c wrangler.jsonc
 rm .worker-secrets.env
 ```
 
 ### 2.4 给远程 D1 建表
 
 ```bash
-npm run migrate:remote
+bun run migrate:remote
 ```
 
 ## 3. 部署 Worker 和 Pages
@@ -109,8 +110,8 @@ npm run migrate:remote
 ### 3.1 构建并部署 Worker
 
 ```bash
-npm run build
-npm run deploy:worker
+bun run build
+bun run deploy:worker
 ```
 
 记下 Worker 的地址，例如 `https://grav-cms-worker.your-name.workers.dev`。
@@ -128,13 +129,13 @@ npm run deploy:worker
 第一次部署前创建 Pages 项目：
 
 ```bash
-npx wrangler pages project create grav-cms --production-branch main
+bunx wrangler pages project create grav-cms --production-branch main
 ```
 
 然后一键部署：
 
 ```bash
-npm run deploy:pages
+bun run deploy:pages
 ```
 
 部署完成后，在 Pages 项目的 Custom domains 里绑定 `cms.example.com`。确保这个域名和 `wrangler.jsonc` 里的 `BETTER_AUTH_URL` 一致。
@@ -192,11 +193,11 @@ content:
 ## 6. 本地修改项目时的命令
 
 ```bash
-npm run build          # 构建，同时把 scripts/customize-pagescms.mjs 的定制应用到 Pages CMS 源码
-npm run dev            # 本地开发
-npm run deploy:worker  # 部署 Worker
-npm run deploy:pages   # 部署 Pages 入口
-npm run build:rust-cache # 可选：重新编译 Rust/WASM 缓存模块
+bun run build          # 构建，同时把 scripts/customize-pagescms.mjs 的定制应用到 Pages CMS 源码
+bun run dev            # 本地开发
+bun run deploy:worker  # 部署 Worker
+bun run deploy:pages   # 部署 Pages 入口
+bun run build:rust-cache # 可选：重新编译 Rust/WASM 缓存模块
 ```
 
 ## 7. 常见问题
@@ -208,7 +209,7 @@ npm run build:rust-cache # 可选：重新编译 Rust/WASM 缓存模块
 - `BETTER_AUTH_URL` 没填或和访问域名不一致
 - `BETTER_AUTH_SECRET` 少于 32 个字符
 - D1 没有绑定到变量 `DATABASE`
-- 没有执行 `npm run migrate:remote`
+- 没有执行 `bun run migrate:remote`
 
 ### 登录 GitHub 报 redirect_uri 不匹配
 

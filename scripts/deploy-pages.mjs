@@ -17,7 +17,7 @@ const required = [
 const missing = required.filter((file) => !existsSync(join(root, file)))
 if (missing.length) {
   console.error(`缺少文件：${missing.join('、')}`)
-  console.error('请先运行 npm run build，并按 README 准备好 proxy/_worker.js 和 proxy/wrangler.jsonc。')
+  console.error('请先运行 bun run build，并按 README 准备好 proxy/_worker.js 和 proxy/wrangler.jsonc。')
   process.exit(1)
 }
 

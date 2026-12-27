@@ -131,10 +131,10 @@ GravCMS 面向使用 Git 仓库管理内容的个人博客和小型站点。内�
 ### 9. 部署与运维
 
 - 提供 Worker 与 Pages 分离部署结构
-- `npm run deploy:worker`：构建后部署 Worker
-- `npm run deploy:pages`：复制构建产物、Worker 代理文件和 WASM 缓存模块后部署 Pages
-- `npm run migrate:remote`：执行远程 D1 数据库迁移
-- `npm run build:rust-cache`：重新编译 Rust/WASM 缓存模块
+- `bun run deploy:worker`：构建后部署 Worker
+- `bun run deploy:pages`：复制构建产物、Worker 代理文件和 WASM 缓存模块后部署 Pages
+- `bun run migrate:remote`：执行远程 D1 数据库迁移
+- `bun run build:rust-cache`：重新编译 Rust/WASM 缓存模块
 - 提供完整的 GitHub App、D1、Worker Secret、Pages 自定义域名配置说明
 - 示例配置与真实配置分离；`.env*`、`wrangler.jsonc`、`proxy/wrangler.jsonc`、`proxy/_worker.js` 已加入忽略规则
 - 修改内容模型后，只需提交博客仓库的 `.pages.yml`，无需重新部署 CMS
@@ -163,16 +163,16 @@ Cloudflare Pages（静态前端 + _worker.js 入口）
 - Cloudflare Workers、D1、Pages、Wrangler 4
 - Rust + WebAssembly（`rust/cms_fast`）
 - CodeMirror 6
-- Node.js >= 22.19、npm
+- Node.js >= 22.19、Bun >= 1.3
 
 ## 本地开发
 
 ```bash
-npm install
+bun install
 cp .env.example .env.local
-npm run setup:github-app
-npm run migrate -- --local
-npm run dev
+bun run setup:github-app
+bun run migrate -- --local
+bun run dev
 ```
 
 GitHub App、数据库和认证相关密钥写入 `.env.local`，不要提交到仓库。
@@ -196,16 +196,16 @@ cp proxy/_worker.template.js proxy/_worker.js
 ## 构建与部署
 
 ```bash
-npm run build              # 构建前端与 Worker
-npm run deploy:worker      # 部署 Worker
-npm run deploy:pages       # 部署 Pages 入口
-npm run migrate:remote     # 迁移远程 D1
+bun run build              # 构建前端与 Worker
+bun run deploy:worker      # 部署 Worker
+bun run deploy:pages       # 部署 Pages 入口
+bun run migrate:remote     # 迁移远程 D1
 ```
 
 Rust 缓存模块：
 
 ```bash
-npm run build:rust-cache
+bun run build:rust-cache
 ```
 
 需要 Rust 工具链和 `wasm32-unknown-unknown` target。仓库已包含 `proxy/cms_fast.wasm`，不修改缓存实现时可直接构建部署。
@@ -222,7 +222,7 @@ npm run build:rust-cache
 
 ## 二次开发
 
-界面改动集中在 `scripts/` 目录，通过 `npm run prebuild` 自动执行的 `scripts/customize-pagescms.mjs` 写入 Pages CMS 源码。该脚本按补丁方式修改依赖，重复执行结果一致；升级 Pages CMS 版本后需重新核对补丁锚点。
+界面改动集中在 `scripts/` 目录，通过 `bun run prebuild` 自动执行的 `scripts/customize-pagescms.mjs` 写入 Pages CMS 源码。该脚本按补丁方式修改依赖，重复执行结果一致；升级 Pages CMS 版本后需重新核对补丁锚点。
 
 新增内容栏目时，优先修改目标博客仓库的 `.pages.yml`。只有需要调整字段类型、编辑器行为或后台界面时，才需要修改 GravCMS 源码。
 
