@@ -7,8 +7,8 @@
     "node": ">=22.19.0"
   },
   "scripts": {
-    "dev": "pagescms dev",
-    "build": "pagescms build",
+    "dev": "bun scripts/dev-app.ts",
+    "build": "bun scripts/build-app.ts",
     "preview": "pagescms preview",
     "migrate": "pagescms migrate",
     "setup:github-app": "pagescms-setup-github-app",
@@ -17,14 +17,13 @@
     "deploy:dry-run": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy",
     "build:rust-cache": "node scripts/build-rust-cache.mjs",
-    "prebuild": "node scripts/customize-pagescms.mjs",
     "postbuild": "node scripts/optimize-output.mjs",
     "deploy:worker": "wrangler deploy -c dist/worker/wrangler.json",
     "deploy:pages": "node scripts/deploy-pages.mjs"
   },
   "dependencies": {
     "@ncdai/react-wheel-picker": "^1.2.4",
-    "pagescms": "^3.9.0",
+    "pagescms": "3.12.0",
     "react": "19.3.1",
     "react-day-picker": "9",
     "react-dom": "19.3.1"
