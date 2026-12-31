@@ -2,7 +2,7 @@
 
 GravCMS 是面向 Astro 博客的自托管内容管理后台，基于 [Pages CMS](https://pagescms.org) 3.9.0 修改，部署在 Cloudflare Workers、D1 与 Pages 上。系统以 GitHub 仓库作为内容存储，通过 `.pages.yml` 描述内容模型，提供文章、动态、项目、页面、友链、公告、留言和媒体资源的编辑与发布能力。
 
-线上示例：<https://cms.gravlens.zh.kg>
+线上示例：<https://cms.gravlens.cc.cd>
 
 部署步骤见 [部署指南](docs/DEPLOY.md)。
 
