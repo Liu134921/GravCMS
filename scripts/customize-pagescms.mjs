@@ -361,6 +361,9 @@ copyFileSync(new URL('./gravlens-date-picker.tsx', import.meta.url), 'node_modul
 copyFileSync(new URL('./shadcn-datetime-picker.tsx', import.meta.url), 'node_modules/pagescms/src/components/shadcn-datetime-picker.tsx')
 copyFileSync(new URL('./content-icon.tsx', import.meta.url), 'node_modules/pagescms/src/components/content-icon.tsx')
 copyFileSync(new URL('./content-icon-loader.ts', import.meta.url), 'node_modules/pagescms/src/lib/content-icon-loader.ts')
+copyFileSync(new URL('./codemirror-catppuccin.ts', import.meta.url), 'node_modules/pagescms/src/components/codemirror-catppuccin.ts')
+copyFileSync(new URL('./code-editor.tsx', import.meta.url), 'node_modules/pagescms/src/components/code-editor.tsx')
+copyFileSync(new URL('./code-editor-language.ts', import.meta.url), 'node_modules/pagescms/src/components/code-editor-language.ts')
 copyFileSync(new URL('./gravlens-password-settings.tsx', import.meta.url), 'node_modules/pagescms/src/features/settings/gravlens-password-settings.tsx')
 copyFileSync(new URL('./gravlens-default-repository-settings.tsx', import.meta.url), 'node_modules/pagescms/src/features/settings/gravlens-default-repository-settings.tsx')
 copyFileSync(new URL('./gravlens-settings-center.tsx', import.meta.url), 'node_modules/pagescms/src/features/settings/gravlens-settings-center.tsx')
@@ -491,6 +494,11 @@ writeFileSync(
 )
 
 writeFileSync(
+  'node_modules/pagescms/src/components/obsidian-code-languages.ts',
+  readFileSync(new URL('./obsidian-code-languages.ts', import.meta.url), 'utf8'),
+)
+
+writeFileSync(
   'node_modules/pagescms/src/hooks/use-page-scrolled.ts',
   readFileSync(new URL('./use-page-scrolled.ts', import.meta.url), 'utf8'),
 )
@@ -548,6 +556,15 @@ function ensureRichTextEditors() {
     source = source.replace(anchor, prelude + anchor)
   }
 
+  if (!source.includes('const SourceEditor = lazy(')) {
+    const fallbackAnchor = 'const editorFallback = ('
+    const sourcePrelude = `const SourceEditor = lazy(() =>\n  import('#/components/code-editor').then((module) => ({\n    default: module.CodeEditor,\n  })),\n)\n`
+    if (!source.includes(fallbackAnchor)) {
+      throw new Error('Patch target not found in rich-text-field.tsx: editorFallback')
+    }
+    source = source.replace(fallbackAnchor, sourcePrelude + fallbackAnchor)
+  }
+
   if (!source.includes('<Suspense fallback={editorFallback}>')) {
     const wraps = [
       [
@@ -569,6 +586,43 @@ function ensureRichTextEditors() {
       }
       source = source.replace(from, to)
     }
+  }
+
+  if (!source.includes('<SourceEditor')) {
+    const textareaBranch = `        ) : (
+          <Textarea
+            aria-label={_t({ message: \`\${label} source\` })}
+            className="min-h-32 font-mono"
+            disabled={disabled}
+            id={id}
+            spellCheck={false}
+            value={source}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        )}`
+    const sourceBranch = `        ) : (
+          <Suspense fallback={editorFallback}>
+            <SourceEditor
+              className="rich-text-source-editor"
+              disabled={disabled}
+              format="markdown"
+              id={id}
+              label={\`\${label} source\`}
+              onChange={onChange}
+              value={source}
+            />
+          </Suspense>
+        )}`
+    if (!source.includes(textareaBranch)) {
+      throw new Error('Patch target not found in rich-text-field.tsx: source textarea')
+    }
+    source = source.replace(textareaBranch, sourceBranch)
+  }
+  if (!source.includes('<Textarea')) {
+    source = source.replace(
+      "import { Textarea } from '#/components/ui/textarea'\n",
+      '',
+    )
   }
 
   writeFileSync(file, source)
@@ -1487,6 +1541,12 @@ appendOnce(
   'node_modules/pagescms/src/styles.css',
   '/* pagescms-custom:catppuccin-icons */',
   `/* pagescms-custom:catppuccin-icons */\n${readFileSync(new URL('./catppuccin-icons.css', import.meta.url), 'utf8')}`,
+)
+
+appendOnce(
+  'node_modules/pagescms/src/styles.css',
+  '/* pagescms-custom:catppuccin-editor */',
+  `/* pagescms-custom:catppuccin-editor */\n${readFileSync(new URL('./catppuccin-editor.css', import.meta.url), 'utf8')}`,
 )
 
 appendOnce(

@@ -1,0 +1,78 @@
+/* pagescms-custom:catppuccin-editor */
+/* CodeMirror 高亮用 Catppuccin Latte（亮色）和 Mocha（暗色） */
+:root {
+  --ctp-base: #eff1f5;
+  --ctp-text: #4c4f69;
+  --ctp-subtext1: #5c5f77;
+  --ctp-overlay0: #9ca0b0;
+  --ctp-overlay1: #8c8fa1;
+  --ctp-surface0: #ccd0da;
+  --ctp-surface1: #bcc0cc;
+  --ctp-surface2: #acb0be;
+}
+
+.dark {
+  --ctp-base: #1e1e2e;
+  --ctp-text: #cdd6f4;
+  --ctp-subtext1: #b8c0e0;
+  --ctp-overlay0: #6c7086;
+  --ctp-overlay1: #7f849c;
+  --ctp-surface0: #313244;
+  --ctp-surface1: #45475a;
+  --ctp-surface2: #585b70;
+}
+
+.pagescms-code-editor .cm-editor {
+  color: var(--foreground);
+}
+
+.pagescms-code-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.pagescms-code-editor .cm-content {
+  caret-color: var(--foreground);
+  color: var(--foreground);
+}
+
+.pagescms-code-editor .cm-cursor,
+.pagescms-code-editor .cm-dropCursor,
+.obsidian-editor-wrap .cm-cursor,
+.obsidian-editor-wrap .cm-dropCursor {
+  border-left-color: var(--ctp-lavender);
+}
+
+.pagescms-code-editor .cm-selectionBackground,
+.pagescms-code-editor .cm-focused .cm-selectionBackground {
+  background: color-mix(in srgb, var(--ctp-lavender) 28%, transparent) !important;
+}
+
+.pagescms-code-editor .cm-placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.62;
+}
+
+.obsidian-editor-wrap .cm-obs-link,
+.dark .obsidian-editor-wrap .cm-obs-link {
+  color: var(--ctp-blue);
+}
+
+.obsidian-editor-wrap .cm-obs-inline-code {
+  background: color-mix(in srgb, var(--ctp-surface0) 62%, transparent);
+  color: var(--ctp-peach);
+}
+
+.obsidian-editor-wrap .cm-obs-code-line {
+  background: color-mix(in srgb, var(--ctp-surface0) 46%, transparent);
+}
+
+/* Source 模式的 Markdown 源码编辑：与实时预览保持相近的可写区域高度 */
+.rich-text-source-editor .cm-content {
+  min-height: 260px;
+}
+
+@media (max-width: 640px) {
+  .rich-text-source-editor .cm-content {
+    min-height: 220px;
+  }
+}

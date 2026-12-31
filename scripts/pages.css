@@ -452,7 +452,12 @@
 }
 .entry-editor-page .pc-config-editor .cm-editor {
   min-height: calc(100svh - 11rem);
+  max-height: calc(100svh - 8rem);
   font-size: 0.85rem;
+}
+.entry-editor-page .pc-config-editor .cm-scroller {
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 /* ---------- 媒体页 ---------- */
@@ -521,6 +526,7 @@
   }
   .entry-editor-page .pc-config-editor .cm-editor {
     min-height: calc(100svh - 12rem);
+    max-height: calc(100svh - 9rem);
   }
   .media-page [data-slot='empty'] {
     margin: 0.5rem 0.75rem 0.75rem;

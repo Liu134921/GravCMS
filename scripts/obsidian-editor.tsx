@@ -21,6 +21,8 @@ import {
   placeholder,
 } from '@codemirror/view'
 import type { SyntaxNode } from '@lezer/common'
+import { catppuccinCodeHighlight } from './codemirror-catppuccin'
+import { obsidianCodeLanguages } from './obsidian-code-languages'
 
 type ObsidianEditorProps = {
   value: string
@@ -326,7 +328,14 @@ function buildDecorations(
       }
       return
     }
-    if (overlapsHiddenPrefix(node.from, node.to)) return
+    if (overlapsHiddenPrefix(node.from, node.to)) {
+      // 列表、引用和标题的容器节点会覆盖隐藏前缀，不能整块跳过：
+      // 前缀之后的加粗、链接、行内代码仍要继续处理。
+      for (let child = node.firstChild; child; child = child.nextSibling) {
+        processInline(child)
+      }
+      return
+    }
 
     const active = isNodeActive(node.from, node.to)
     const name = node.name
@@ -536,8 +545,10 @@ export function ObsidianEditor({
         extensions: [
           history(),
           keymap.of([...defaultKeymap, ...historyKeymap]),
+          catppuccinCodeHighlight,
           markdown({
             base: markdownLanguage,
+            codeLanguages: obsidianCodeLanguages,
             addKeymap: true,
             completeHTMLTags: false,
             pasteURLAsLink: true,
