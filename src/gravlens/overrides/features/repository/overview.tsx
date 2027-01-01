@@ -28,13 +28,7 @@ import { WritingHeatmap, useWritingStats } from './writing-heatmap'
 import { OverviewLocalFiles } from './overview-local-files'
 import { useOverviewFiles } from './use-overview-files'
 
-function greetingForNow() {
-  const hour = new Date().getHours()
-  if (hour < 6) return '夜深了'
-  if (hour < 12) return '早上好'
-  if (hour < 18) return '下午好'
-  return '晚上好'
-}
+import { overviewGreeting } from './overview-greeting'
 
 export function RepositoryOverview({
   coordinates,
@@ -132,7 +126,7 @@ export function RepositoryOverview({
             <div className="overview-hero-main">
               <p className="overview-hero-eyebrow">{dateLabel}</p>
               <h2 className="overview-hero-title">
-                {greetingForNow()}，{displayName}
+                {overviewGreeting(displayName, now)}
               </h2>
               <p className="overview-hero-desc">
                 继续写点什么，或者接着上次的内容看看。
