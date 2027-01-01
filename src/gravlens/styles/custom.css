@@ -1327,38 +1327,38 @@ html[data-gl-editor-font='large'] .cm-editor {
 }
 
 /* pagescms-custom:catppuccin-mocha */
-/* 暗色主题：Catppuccin Mocha；亮色保持原样 */
+/* 暗色主题：底色和表面用 Pages CMS 默认中性色，图标/按钮强调色保持原样 */
 .dark {
-  --background: #1e1e2e;
-  --foreground: #cdd6f4;
-  --card: #313244;
-  --card-foreground: #cdd6f4;
-  --popover: #45475a;
-  --popover-foreground: #cdd6f4;
+  --background: oklch(0.209 0 0);
+  --foreground: oklch(0.95 0 0);
+  --card: oklch(0.255 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.285 0 0);
+  --popover-foreground: var(--foreground);
   --primary: #cba6f7;
   --primary-foreground: #11111b;
   --secondary: #45475a;
   --secondary-foreground: #cdd6f4;
-  --muted: #313244;
-  --muted-foreground: #a6adc8;
+  --muted: oklch(0.285 0 0);
+  --muted-foreground: oklch(0.68 0 0);
   --accent: #45475a;
   --accent-foreground: #cdd6f4;
   --destructive: #f38ba8;
-  --border: #45475a;
-  --input: #585b70;
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
   --ring: #b4befe;
   --chart-1: #a6e3a1;
   --chart-2: #94e2d5;
   --chart-3: #89dceb;
   --chart-4: #74c7ec;
   --chart-5: #89b4fa;
-  --sidebar: #181825;
-  --sidebar-foreground: #cdd6f4;
+  --sidebar: oklch(0.243 0 0);
+  --sidebar-foreground: oklch(0.95 0 0);
   --sidebar-primary: #cba6f7;
   --sidebar-primary-foreground: #11111b;
   --sidebar-accent: #313244;
   --sidebar-accent-foreground: #cdd6f4;
-  --sidebar-border: #313244;
+  --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: #b4befe;
 }
 
