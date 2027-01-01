@@ -15,6 +15,18 @@ const SOLAR_FESTIVALS: Record<string, string> = {
   '12-25': '圣诞节',
 }
 
+const MEMORIAL_DAYS: Record<string, { name: string; line: string }> = {
+  '9-3': {
+    name: '中国人民抗日战争胜利纪念日',
+    line: '铭记历史，吾辈自强。',
+  },
+  '9-30': { name: '烈士纪念日', line: '缅怀先烈，致敬英雄。' },
+  '12-13': {
+    name: '南京大屠杀死难者国家公祭日',
+    line: '铭记历史，珍爱和平。',
+  },
+}
+
 const LUNAR_FESTIVALS: Record<string, Record<number, string>> = {
   正月: { 1: '春节', 15: '元宵节' },
   五月: { 5: '端午节' },
@@ -40,12 +52,25 @@ function lunarParts(date: Date) {
   }
 }
 
+function qingmingDay(year: number) {
+  const shortYear = year % 100
+  return (
+    Math.floor(shortYear * 0.2422 + 4.81) - Math.floor((shortYear - 1) / 4)
+  )
+}
+
 function festivalsOn(date: Date) {
   const festivals: string[] = []
   const lunar = lunarParts(date)
   const solarFestival =
     SOLAR_FESTIVALS[`${date.getMonth() + 1}-${date.getDate()}`]
   if (solarFestival) festivals.push(solarFestival)
+  if (
+    date.getMonth() === 3 &&
+    date.getDate() === qingmingDay(date.getFullYear())
+  ) {
+    festivals.push('清明节')
+  }
 
   if (date.getMonth() === 4 && date.getDay() === 0 && date.getDate() >= 8 && date.getDate() <= 14) {
     festivals.push('母亲节')
@@ -83,9 +108,18 @@ export function dayPeriodFor(date = new Date()) {
 }
 
 export function overviewGreeting(displayName: string, date = new Date()) {
+  const period = dayPeriodFor(date)
+  const memorial =
+    MEMORIAL_DAYS[`${date.getMonth() + 1}-${date.getDate()}`]
+  if (memorial) {
+    return `${displayName}，${period}好！今天是${memorial.name}，${memorial.line}`
+  }
   const festivals = festivalsOn(date)
   if (festivals.length > 0) {
-    return `${displayName}，${dayPeriodFor(date)}好！${festivals.join('、')}快乐！`
+    if (festivals.length === 1 && festivals[0] === '清明节') {
+      return `${displayName}，${period}好！清明节安康。`
+    }
+    return `${displayName}，${period}好！${festivals.join('、')}快乐！`
   }
   const hour = date.getHours()
   if (hour < 6) return `夜深了，${displayName}`
