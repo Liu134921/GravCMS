@@ -28,7 +28,7 @@ import { WritingHeatmap, useWritingStats } from './writing-heatmap'
 import { OverviewLocalFiles } from './overview-local-files'
 import { useOverviewFiles } from './use-overview-files'
 
-import { overviewGreeting } from './overview-greeting'
+import { overviewBlessing, overviewGreeting } from './overview-greeting'
 
 export function RepositoryOverview({
   coordinates,
@@ -129,7 +129,7 @@ export function RepositoryOverview({
                 {overviewGreeting(displayName, now)}
               </h2>
               <p className="overview-hero-desc">
-                继续写点什么，或者接着上次的内容看看。
+                {overviewBlessing(now)}
               </p>
             </div>
             <div className="overview-hero-actions">

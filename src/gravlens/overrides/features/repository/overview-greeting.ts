@@ -47,6 +47,55 @@ const LUNAR_FESTIVALS: Record<string, Record<number, string>> = {
   腊月: { 8: '腊八节' },
 }
 
+const FESTIVAL_BLESSINGS: Record<string, string> = {
+  元旦: '新的一年，愿你顺顺利利。',
+  情人节: '愿有情人终成眷属。',
+  妇女节: '愿每一位她都被尊重、被善待。',
+  植树节: '愿种下的每一棵树都长成荫。',
+  愚人节: '今天开心就好，别被整太惨。',
+  劳动节: '愿每一份辛苦都有回报。',
+  青年节: '愿你眼里有光，脚下有路。',
+  儿童节: '愿你一直保留一点孩子气。',
+  建党节: '愿日子越来越有奔头。',
+  建军节: '致敬守护，愿山河无恙。',
+  教师节: '愿每一位老师都被记得。',
+  国庆节: '愿祖国繁荣昌盛，日子红红火火。',
+  平安夜: '愿今夜平安，明天也顺心。',
+  圣诞节: '愿你收到想要的礼物。',
+  清明节: '愿故人安好，生者珍重。',
+  母亲节: '愿妈妈健康顺心，少操点心。',
+  父亲节: '愿老爸身体硬朗，天天舒心。',
+  春节: '新春快乐，愿你事事顺心。',
+  元宵节: '愿月圆人圆，日子甜甜。',
+  端午节: '记得吃粽子，愿端午安康。',
+  七夕节: '愿心上人刚好也惦记你。',
+  中秋节: '愿人月两圆，家人安康。',
+  重阳节: '愿家中长辈健康长寿。',
+  腊八节: '记得喝碗热粥，暖暖胃。',
+  除夕: '辞旧迎新，愿新一年顺顺利利。',
+}
+
+const NATIONAL_BLESSINGS: Record<string, string> = {
+  中国人民警察节: '愿每一次出警都平安归来。',
+  全民国家安全教育日: '愿家国安宁，日子安稳。',
+  中国航天日: '愿探索的脚步越走越远。',
+  全国防灾减灾日: '愿平安常伴，无灾无难。',
+  全国科技工作者日: '愿每一份钻研都有回响。',
+  全民健身日: '愿身体硬朗，心情舒展。',
+  全国生态日: '愿山清水秀，四季常青。',
+  中国医师节: '愿医者仁心被温柔以待。',
+  中国人民抗日战争胜利纪念日: '愿山河无恙，国泰民安。',
+  烈士纪念日: '愿英魂安息，山河长青。',
+  全国消防日: '愿每次出警都平安归来。',
+  全国交通安全日: '愿一路顺风，平安到家。',
+  国家宪法日: '愿公平正义常在身边。',
+  南京大屠杀死难者国家公祭日: '愿和平长久，悲剧不再重演。',
+  全国中小学生安全教育日: '愿每一天都平平安安。',
+  全国助残日: '愿善意常在，彼此照亮。',
+  文化和自然遗产日: '愿老手艺、老故事一直被记得。',
+  中国农民丰收节: '愿风调雨顺，五谷丰登。',
+}
+
 function lunarParts(date: Date) {
   try {
     const formatter = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {
@@ -207,4 +256,22 @@ export function overviewGreeting(displayName: string, date = new Date()) {
   if (hour < 12) return `早上好，${displayName}`
   if (hour < 18) return `下午好，${displayName}`
   return `晚上好，${displayName}`
+}
+
+
+export function overviewBlessing(date = new Date()) {
+  const nationalDay = nationalDayOn(date)
+  if (nationalDay) {
+    return NATIONAL_BLESSINGS[nationalDay.name] ?? nationalDay.line
+  }
+  const festivals = festivalsOn(date)
+  const blessings = Array.from(
+    new Set(
+      festivals
+        .map((festival) => FESTIVAL_BLESSINGS[festival])
+        .filter(Boolean),
+    ),
+  )
+  if (blessings.length > 0) return blessings.join(' ')
+  return '辛苦了，早些休息。'
 }
