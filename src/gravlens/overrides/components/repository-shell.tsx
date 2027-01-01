@@ -160,11 +160,13 @@ export function RepositoryShell({
   })
   const coordinates = useRepositoryCoordinates({ owner, repo, branch })
   const canManage = canViewGitHub && canPush
-  const navigation = filterRepositoryNavigation(
-    configuration
-      ? getConfigurationNavigationGroups(configuration.object)
-      : { content: [], media: [] },
-    discovery,
+  const navigation = sortContentNavigation(
+    filterRepositoryNavigation(
+      configuration
+        ? getConfigurationNavigationGroups(configuration.object)
+        : { content: [], media: [] },
+      discovery,
+    ),
   )
   const actions = configuration
     ? runnableRepositoryActions(
@@ -251,6 +253,44 @@ export function resourceTypeVisible(
   if (discovery.visibility === 'all') return true
   if (discovery.visibility === 'none') return false
   return discovery.resources.some((resource) => resource.type === type)
+}
+
+const CONTENT_NAV_ORDER = [
+  'dynamic',
+  'posts',
+  'projects',
+  'about',
+  'guestbook',
+  'friends',
+  'announcement',
+  'site-meta',
+  'profile',
+  'home-banner',
+  'dynamic-settings',
+]
+
+function sortContentNavigation(
+  navigation: ReturnType<typeof getConfigurationNavigationGroups>,
+): ReturnType<typeof getConfigurationNavigationGroups> {
+  const rank = new Map(CONTENT_NAV_ORDER.map((name, index) => [name, index]))
+  const sortNodes = (
+    nodes: readonly ConfigurationNavigationNode[],
+  ): ConfigurationNavigationNode[] =>
+    [...nodes]
+      .map((node) =>
+        node.type === 'group'
+          ? { ...node, items: sortNodes(node.items) }
+          : node,
+      )
+      .sort((left, right) => {
+        const leftRank = rank.get(left.name) ?? CONTENT_NAV_ORDER.length
+        const rightRank = rank.get(right.name) ?? CONTENT_NAV_ORDER.length
+        return leftRank - rightRank
+      })
+  return {
+    content: sortNodes(navigation.content),
+    media: navigation.media,
+  }
 }
 
 export function filterRepositoryNavigation(
