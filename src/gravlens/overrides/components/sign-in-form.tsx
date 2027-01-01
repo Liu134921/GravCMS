@@ -525,7 +525,7 @@ export function SignInForm({
 
   if (step === 'otp') {
     return (
-      <div className="space-y-6">
+      <div className="space-y-6" data-slot="sign-in-form">
         <OtpVerificationForm
           busy={busy}
           email={email}
@@ -557,7 +557,7 @@ export function SignInForm({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-slot="sign-in-form">
       <header className="space-y-2 text-center">
         <h1 className="text-lg font-medium tracking-tight">
           {authMode === 'login' ? '登录 Gravlens CMS' : '注册 Gravlens CMS'}
@@ -649,7 +649,7 @@ export function SignInForm({
 
       <div className="text-center text-sm text-muted-foreground">
         <button
-          className="underline underline-offset-4 disabled:opacity-50"
+          className="underline underline-offset-4 transition-colors hover:text-foreground disabled:opacity-50"
           disabled={busy}
           onClick={() => {
             setAuthMode(authMode === 'login' ? 'register' : 'login')
