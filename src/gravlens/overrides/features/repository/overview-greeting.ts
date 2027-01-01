@@ -15,12 +15,23 @@ const SOLAR_FESTIVALS: Record<string, string> = {
   '12-25': '圣诞节',
 }
 
-const MEMORIAL_DAYS: Record<string, { name: string; line: string }> = {
+const NATIONAL_DAYS: Record<string, { name: string; line: string }> = {
+  '1-10': { name: '中国人民警察节', line: '向人民警察致敬。' },
+  '4-15': { name: '全民国家安全教育日', line: '国家安全，人人有责。' },
+  '4-24': { name: '中国航天日', line: '逐梦星辰，探索不停。' },
+  '5-12': { name: '全国防灾减灾日', line: '防灾减灾，守护平安。' },
+  '5-30': { name: '全国科技工作者日', line: '致敬科技工作者。' },
+  '8-8': { name: '全民健身日', line: '动起来，练出好状态。' },
+  '8-15': { name: '全国生态日', line: '爱护生态，从身边做起。' },
+  '8-19': { name: '中国医师节', line: '向医务工作者致敬。' },
   '9-3': {
     name: '中国人民抗日战争胜利纪念日',
     line: '铭记历史，吾辈自强。',
   },
   '9-30': { name: '烈士纪念日', line: '缅怀先烈，致敬英雄。' },
+  '11-9': { name: '全国消防日', line: '留意用火用电，守住安全。' },
+  '12-2': { name: '全国交通安全日', line: '守交规，平安出行。' },
+  '12-4': { name: '国家宪法日', line: '尊崇宪法，遵守法律。' },
   '12-13': {
     name: '南京大屠杀死难者国家公祭日',
     line: '铭记历史，珍爱和平。',
@@ -57,6 +68,77 @@ function qingmingDay(year: number) {
   return (
     Math.floor(shortYear * 0.2422 + 4.81) - Math.floor((shortYear - 1) / 4)
   )
+}
+
+const EQUINOX_TERMS: Array<[number, number, number]> = [
+  [485, 324.96, 1934.136],
+  [203, 337.23, 32964.467],
+  [199, 342.08, 20.186],
+  [182, 27.85, 445267.112],
+  [156, 73.14, 45036.886],
+  [136, 171.52, 22518.443],
+  [77, 222.54, 65928.934],
+  [74, 296.72, 3034.906],
+  [70, 243.58, 9037.513],
+  [58, 119.81, 33718.147],
+  [52, 297.17, 150.678],
+  [50, 21.02, 2281.226],
+  [45, 247.54, 29929.562],
+  [44, 325.15, 31555.956],
+  [29, 60.93, 4443.417],
+  [18, 155.12, 67555.328],
+  [17, 288.79, 4562.452],
+  [16, 198.04, 62894.029],
+  [14, 199.76, 31436.921],
+  [12, 95.39, 14577.848],
+  [12, 287.11, 31931.756],
+  [12, 320.81, 34777.259],
+  [9, 227.73, 1222.114],
+  [8, 15.45, 16859.074],
+]
+
+function autumnEquinoxDay(year: number) {
+  const y = (year - 2000) / 1000
+  const jde0 =
+    2451810.21715 +
+    365242.01767 * y -
+    0.11575 * y * y +
+    0.00337 * y * y * y +
+    0.00078 * y * y * y * y
+  const t = (jde0 - 2451545) / 36525
+  const radians = Math.PI / 180
+  let s = 0
+  for (const [a, b, c] of EQUINOX_TERMS) {
+    s += a * Math.cos((b + c * t) * radians)
+  }
+  const w = 35999.373 * t - 2.47
+  const delta =
+    1 + 0.0334 * Math.cos(w * radians) + 0.0007 * Math.cos(2 * w * radians)
+  const jde = jde0 + (0.00001 * s) / delta
+  const chinaDate = new Date((jde - 2440587.5) * 86400000 + 8 * 3600000)
+  return chinaDate.getUTCDate()
+}
+
+function nationalDayOn(date: Date) {
+  const fixed = NATIONAL_DAYS[`${date.getMonth() + 1}-${date.getDate()}`]
+  if (fixed) return fixed
+
+  const month = date.getMonth()
+  const day = date.getDate()
+  const weekday = date.getDay()
+  if (month === 2 && weekday === 1 && day >= 25) {
+    return { name: '全国中小学生安全教育日', line: '安全记心间，平安每一天。' }
+  }
+  if (month === 4 && weekday === 0 && day >= 15 && day <= 21) {
+    return { name: '全国助残日', line: '多一份理解，多一份关爱。' }
+  }
+  if (month === 5 && weekday === 6 && day >= 8 && day <= 14) {
+    return { name: '文化和自然遗产日', line: '守护文化遗产，传承历史文脉。' }
+  }
+  if (month === 8 && day === autumnEquinoxDay(date.getFullYear())) {
+    return { name: '中国农民丰收节', line: '致敬耕耘，珍惜粮食。' }
+  }
+  return null
 }
 
 function festivalsOn(date: Date) {
@@ -109,10 +191,9 @@ export function dayPeriodFor(date = new Date()) {
 
 export function overviewGreeting(displayName: string, date = new Date()) {
   const period = dayPeriodFor(date)
-  const memorial =
-    MEMORIAL_DAYS[`${date.getMonth() + 1}-${date.getDate()}`]
-  if (memorial) {
-    return `${displayName}，${period}好！今天是${memorial.name}，${memorial.line}`
+  const nationalDay = nationalDayOn(date)
+  if (nationalDay) {
+    return `${displayName}，${period}好！今天是${nationalDay.name}，${nationalDay.line}`
   }
   const festivals = festivalsOn(date)
   if (festivals.length > 0) {
