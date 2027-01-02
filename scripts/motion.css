@@ -105,18 +105,19 @@
   [data-slot='combobox-item']:active,
   [role='button']:active:not([aria-disabled='true']),
   button:active:not(:disabled):not([aria-disabled='true']):not([data-slot='switch']):not([data-slot='checkbox']):not([role='switch']) {
-    scale: 0.985;
+    transform: scale(0.985);
+    filter: brightness(0.96);
     transition-duration: 140ms;
   }
 
   [data-slot='sidebar-menu-button']:active,
   [data-slot='sidebar-menu-sub-button']:active {
-    scale: 0.992;
+    transform: scale(0.992);
     transition-duration: 140ms;
   }
 
   [data-slot='badge']:active {
-    scale: 0.98;
+    transform: scale(0.98);
     transition-duration: 140ms;
   }
 
@@ -458,8 +459,8 @@
   [data-slot='sidebar-menu-sub-button']:active,
   [data-slot='badge']:active,
   .writing-heatmap-cell:active {
-    scale: 1 !important;
     transform: none !important;
+    filter: brightness(0.94);
   }
 
   [data-slot='repository-page-header'],

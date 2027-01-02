@@ -54,9 +54,7 @@ export function ThemeToggle() {
       flushSync(() => setDark(next))
     }
 
-    const doc = document as ViewTransitionDocument
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!doc.startViewTransition || reduce) {
+    if (reduce) {
       apply()
       return
     }
@@ -64,6 +62,39 @@ export function ThemeToggle() {
     const rect = event.currentTarget.getBoundingClientRect()
     const x = rect.left + rect.width / 2
     const y = rect.top + rect.height / 2
+    const doc = document as ViewTransitionDocument
+    if (!doc.startViewTransition) {
+      // 旧版 Chromium 没有 View Transition：用圆形遮罩层做同样的扩散揭示
+      const root = document.documentElement
+      const wasDark = root.classList.contains('dark')
+      root.classList.toggle('dark', next)
+      const nextBg =
+        getComputedStyle(root).getPropertyValue('--background').trim() ||
+        getComputedStyle(document.body).backgroundColor
+      root.classList.toggle('dark', wasDark)
+      const size = Math.max(window.innerWidth, window.innerHeight) * 2.3
+      const layer = document.createElement('div')
+      layer.className = 'pagescms-theme-reveal'
+      layer.style.width = `${size}px`
+      layer.style.height = `${size}px`
+      layer.style.left = `${x - size / 2}px`
+      layer.style.top = `${y - size / 2}px`
+      layer.style.background = nextBg
+      document.body.appendChild(layer)
+      void layer.offsetWidth
+      let done = false
+      const finish = () => {
+        if (done) return
+        done = true
+        apply()
+        layer.remove()
+      }
+      layer.addEventListener('transitionend', finish)
+      window.setTimeout(finish, 480)
+      layer.style.transform = 'scale(1)'
+      return
+    }
+
     const radius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y),
